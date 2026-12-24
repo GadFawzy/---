@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>أرابياتا — arabiata | نظام الشكاوى ويومية الأوردرات</title>
+    <style>
+      :root {
+        --brand: #991b1b;
+        --brand-dark: #6b0f0f;
+        --brand-soft: #fef2f2;
+        --bg: #f4f5f7;
+        --surface: #ffffff;
+        --surface-2: #f9fafb;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --ok: #15803d;
+        --wa: #16a34a;
+        --danger: #b91c1c;
+      }
+
+      body.dark {
+        --bg: #0f1115;
+        --surface: #181b22;
+        --surface-2: #20242d;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --border: #2d3340;
+        --brand-soft: rgba(153, 27, 27, 0.22);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .hidden { display: none !important; }
+
+      /* شاشة تسجيل الدخول واللوجو */
+      .login-wrap {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: linear-gradient(135deg, #450a0a, #7f1d1d 55%, #450a0a);
+      }
+      .login-card {
+        width: 100%;
+        max-width: 410px;
+        background: #ffffff;
+        color: #111827;
+        border-radius: 22px;
+        padding: 34px 28px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        text-align: center;
+      }
+      .logo-ring {
+        width: 78px;
+        height: 78px;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        border: 2.5px solid var(--brand);
+        display: grid;
+        place-items: center;
+        padding: 5px;
+      }
+      .logo-circle {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--brand);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 2.15rem;
+        font-weight: 900;
+        line-height: 1;
+        padding-bottom: 4px;
+      }
+      .field { text-align: right; margin-bottom: 14px; }
+      .field label { display: block; font-size: .84rem; margin-bottom: 6px; color: var(--muted); }
+      .login-card .field label { color: #4b5563; }
+      .field input, .field select, .field textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: .92rem;
+      }
+      .login-card .field input {
+        background: #f9fafb;
+        color: #111827;
+        border-color: #d1d5db;
+      }
+
+      /* التخطيط الرئيسي (RTL: القائمة الجانبية على اليمين، المحتوى على الشمال) */
+      .layout {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        min-height: 100vh;
+      }
+      .sidebar {
+        background: var(--surface);
+        border-left: 1px solid var(--border);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .brand-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 6px;
+      }
+      .brand-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: #fff;
+        border: 2px solid var(--brand);
+        outline: 2px solid #fff;
+        outline-offset: -4px;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        font-size: 1.35rem;
+      }
+      .nav-btn {
+        width: 100%;
+        text-align: right;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        font-size: .92rem;
+      }
+      .nav-btn:hover { background: var(--surface-2); }
+      .nav-btn.active { background: var(--brand); color: #fff; font-weight: 600; }
+
+      .main { padding: 18px; padding-bottom: 100px; overflow-x: hidden; }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 12px 16px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+      }
+
+      .btn {
+        border: 0;
+        border-radius: 10px;
+        padding: 9px 14px;
+        cursor: pointer;
+        font-size: .88rem;
+        background: var(--brand);
+        color: #fff;
+        font-weight: 600;
+      }
+      .btn:hover { background: var(--brand-dark); }
+      .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 500; }
+      .btn.danger { background: var(--danger); color: #fff; }
+      .btn.ok { background: var(--ok); color: #fff; }
+      .btn.wa { background: var(--wa); color: #fff; }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 14px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        display: grid;
+        gap: 8px;
+      }
+      .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .pill {
+        font-size: .78rem;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-weight: 700;
+      }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+      .actions button { padding: 6px 10px; font-size: .8rem; }
+
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 15px;
+      }
+      .kpi strong { font-size: 1.55rem; color: var(--brand); display: block; margin-top: 6px; }
+
+      .reports-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 16px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+      }
+      th, td {
+        padding: 8px 9px;
+        border: 1px solid var(--border);
+        text-align: center;
+        font-size: .8rem;
+        white-space: nowrap;
+      }
+      th {
+        background: var(--brand-dark);
+        color: #fff;
+        font-weight: 700;
+      }
+      .section-banner {
+        background: var(--brand);
+        color: #fff;
+        padding: 8px 14px;
+        border-radius: 10px 10px 0 0;
+        font-weight: 700;
+        font-size: .92rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cell-input {
+        width: 76px;
+        padding: 4px 5px;
+        text-align: center;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: .78rem;
+      }
+      .cell-input:disabled {
+        opacity: .75;
+        background: transparent;
+        border-color: transparent;
+        font-weight: 700;
+      }
+      .pct-box {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-weight: 700;
+      }
+      .total-row td {
+        background: var(--brand-soft);
+        font-weight: 800;
+        color: var(--brand-dark);
+      }
+      body.dark .total-row td { color: #fecaca; }
+
+      .date-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 12px 14px;
+        border-radius: 12px;
+        margin-bottom: 14px;
+      }
+      .date-bar label {
+        font-size: .84rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .date-bar input[type="date"] {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+      }
+      .range-note {
+        font-size: .8rem;
+        color: var(--brand);
+        font-weight: 700;
+      }
+
+      .fab {
+        position: fixed;
+        left: 24px;
+        bottom: 24px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: #fff;
+        border: 0;
+        font-size: 1.8rem;
+        cursor: pointer;
+        box-shadow: 0 12px 24px rgba(0,0,0,.28);
+        z-index: 35;
+      }
+
+      .alert-banner {
+        position: fixed;
+        bottom: 24px;
+        right: 280px;
+        background: var(--brand-dark);
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: .86rem;
+        cursor: pointer;
+        z-index: 34;
+        box-shadow: 0 8px 20px rgba(0,0,0,.22);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.55);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        z-index: 50;
+      }
+      .modal {
+        width: 100%;
+        max-width: 720px;
+        max-height: 92vh;
+        overflow: auto;
+        background: var(--surface);
+        border-radius: 16px;
+        padding: 22px;
+        border: 1px solid var(--border);
+      }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; }
+        .sidebar { border-left: 0; border-bottom: 1px solid var(--border); }
+        .grid-2, .grid-3, .reports-grid { grid-template-columns: 1fr; }
+        .alert-banner { right: 92px; font-size: .78rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- شاشة تسجيل الدخول -->
+    <section id="loginScreen" class="login-wrap">
+      <form class="login-card" id="loginForm">
+        <div class="logo-ring">
+          <div class="logo-circle">a</div>
+        </div>
+        <h2 style="margin:0 0 6px;font-size:1.45rem;">أرابياتا — arabiata</h2>
+        <p style="margin:0 0 22px;color:#6b7280;font-size:.9rem;">تسجيل الدخول لنظام الشكاوى ويومية الأوردرات</p>
+        <div class="field">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" value="admin@arabiata.local" required />
+        </div>
+        <div class="field">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPass" value="123456" required />
+        </div>
+        <button class="btn" id="loginBtn" style="width:100%;padding:12px;font-size:.95rem;border-radius:12px;" type="button" onclick="arabiataForceLogin(event)">دخول للوحة التحكم</button>
+      </form>
+    </section>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="appShell" class="layout hidden">
+      <aside class="sidebar">
+        <div class="brand-box">
+          <div class="brand-badge">a</div>
+          <div>
+            <strong>أرابياتا — arabiata</strong>
+            <div id="branchCountLabel" style="font-size:.76rem;color:var(--muted);">المدير العام • 16 فرع</div>
+          </div>
+        </div>
+
+        <button class="btn secondary" id="themeToggle">الوضع الليلي</button>
+        <button class="btn secondary" id="openSettingsBtn">الإعدادات / واتساب الفروع</button>
+
+        <button class="nav-btn active" data-view="live">البث المباشر</button>
+        <button class="nav-btn" data-view="daily">يومية الأوردرات</button>
+        <button class="nav-btn" data-view="archive">أرشيف السحابة</button>
+        <button class="nav-btn" data-view="deleted">الشكاوى المحذوفة</button>
+        <button class="nav-btn" data-view="reports">تقارير الكفاءة</button>
+        <button class="nav-btn" data-view="exec">الإدارة العليا</button>
+
+        <div style="margin-top:auto;">
+          <button class="btn danger" style="width:100%;" id="logoutBtn">قفل / تسجيل الخروج</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <strong id="pageTitle">البث الحي للبلاغات</strong>
+            <select id="branchFilter" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></select>
+            <input id="phoneSearch" placeholder="ابحث برقم الهاتف..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary" id="exportCsvBtn">تصدير CSV</button>
+            <button class="btn" id="openNewModalBtn">+ بلاغ جديد</button>
+          </div>
+        </div>
+
+        <!-- 1. البث الحي -->
+        <section id="view-live" class="cards"></section>
+
+        <!-- 2. يومية الأوردرات (Call Center Daily Summary) -->
+        <section id="view-daily" class="hidden">
+          <div class="topbar" style="margin-bottom:10px;">
+            <div>
+              <strong>Call Center Daily Summary — Customer Service DPR</strong>
+              <span style="color:var(--muted);font-size:.85rem;margin-right:8px;" id="dailyDateLabel"></span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn secondary" id="exportDailyCsvBtn">تصدير اليومية CSV</button>
+              <button class="btn ok" id="saveDailyBtn">حفظ يومية الأوردرات</button>
+            </div>
+          </div>
+
+          <!-- شريط تحديد يوم معين أو فترة محددة -->
+          <div class="date-bar">
+            <label>
+              <input type="radio" name="dailyMode" id="modeSingle" value="single" checked />
+              يوم محدد
+            </label>
+            <label>
+              <input type="radio" name="dailyMode" id="modeRange" value="range" />
+              فترة محددة
+            </label>
+            <label id="singleDateWrap">
+              التاريخ:
+              <input type="date" id="dailyDate" />
+            </label>
+            <span id="rangeDatesWrap" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label>من: <input type="date" id="dailyFrom" /></label>
+              <label>إلى: <input type="date" id="dailyTo" /></label>
+            </span>
+            <span class="range-note" id="dailyModeHint">وضع الإدخال اليومي (التعديل يُحفظ لليوم المختار)</span>
+          </div>
+
+          <!-- أولاً: Sales & TC مع عمودي الإلغاءات (Cancel Number & Cancel Value) -->
+          <div class="section-banner"><span>Sales & TC</span><span>المبيعات، الطلبات، الشكاوى، والإلغاءات بسبب الشكاوى</span></div>
+          <div class="table-wrap" style="border-radius:0 0 14px 14px;">
+            <table id="salesTcTable"></table>
+          </div>
+
+          <!-- ثانياً: يومية الأجريجيتور تحت يومية الأوردرات -->
+          <div class="section-banner"><span>يومية الأجريجيتور — Aggregators Daily</span><span>طلبات المنصات لكل فرع</span></div>
+          <div class="table-wrap" style="border-radius:0 0 14px 14px;">
+            <table id="aggregatorsTable"></table>
+          </div>
+
+          <div class="section-banner"><span>Stores HD Complaints</span><span>شكاوى الدليفري (محسوبة تلقائياً من البلاغات)</span></div>
+          <div class="table-wrap" style="border-radius:0 0 14px 14px;">
+            <table id="hdComplaintsTable"></table>
+          </div>
+
+          <div class="section-banner"><span>Stores Take Away & Dine in Complaints</span><span>شكاوى التيك أواي والصالة</span></div>
+          <div class="table-wrap" style="border-radius:0 0 14px 14px;">
+            <table id="taComplaintsTable"></table>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div class="section-banner"><span>CC Performance</span><span>أداء الكول سنتر</span></div>
+              <div class="table-wrap" style="border-radius:0 0 14px 14px;">
+                <table id="ccPerfTable" style="min-width:100%;"></table>
+              </div>
+            </div>
+            <div>
+              <div class="section-banner"><span>Agent Complaints</span><span>شكاوى الموظفين (12 صف)</span></div>
+              <div class="table-wrap" style="border-radius:0 0 14px 14px;">
+                <table id="agentTable" style="min-width:100%;"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. أرشيف السحابة -->
+        <section id="view-archive" class="hidden">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>الوقت</th>
+                  <th>العميل</th>
+                  <th>الهاتف</th>
+                  <th>الفرع</th>
+                  <th>الأوردر</th>
+                  <th>التصنيف</th>
+                  <th>الحالة</th>
+                  <th>الملاحظات</th>
+                  <th>واتساب</th>
+                </tr>
+              </thead>
+              <tbody id="archiveBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. الشكاوى المحذوفة -->
+        <section id="view-deleted" class="cards hidden"></section>
+
+        <!-- 5. تقارير الكفاءة -->
+        <section id="view-reports" class="hidden">
+          <div class="kpis" id="reportKpis"></div>
+          <div class="card">
+            <h3 style="margin:0 0 10px;">توزيع الشكاوى حسب التصنيف</h3>
+            <div id="categoryBars"></div>
+          </div>
+
+          <div class="reports-grid">
+            <div class="card">
+              <h3 style="margin:0 0 10px;">نسب شكاوى كل فرع من إجمالي الشكاوى</h3>
+              <div id="branchBars"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 10px;">نسب شكاوى (التيك أواي / الدليفري / الفيدباك / السوشيال)</h3>
+              <div id="orderTypeBars"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. الإدارة العليا -->
+        <section id="view-exec" class="hidden">
+          <div class="kpis" id="execKpis"></div>
+        </section>
+      </main>
+    </div>
+
+    <button class="fab hidden" id="fabBtn" title="إضافة بلاغ جديد">+</button>
+    <div class="alert-banner hidden" id="alertBanner">تنبيه: توجد شكاوى قيد المتابعة — اضغط للإغلاق</div>
+
+    <!-- مودال إضافة/تعديل بلاغ -->
+    <div class="modal-backdrop hidden" id="complaintModal">
+      <form class="modal" id="complaintForm">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">إضافة / تعديل بلاغ</h3>
+          <button type="button" class="btn secondary" id="closeModalBtn">✕</button>
+        </div>
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="editTime" />
+        <div class="grid-2">
+          <div class="field">
+            <label>الفرع *</label>
+            <select id="fBranch"></select>
+          </div>
+          <div class="field">
+            <label>نوع الأوردر *</label>
+            <select id="fOrderType">
+              <option value="HD">HD (دليفري)</option>
+              <option value="TA">TA / Dine in (تيك أواي / صالة)</option>
+              <option value="شكوى سوشيال ميديا">شكوى سوشيال ميديا</option>
+              <option value="شكوى فيدباك">شكوى فيدباك</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>اسم العميل *</label>
+            <input id="fCustomer" required placeholder="مثال: أحمد محمد" />
+          </div>
+          <div class="field">
+            <label>رقم الهاتف *</label>
+            <input id="fPhone" required placeholder="01xxxxxxxxx" />
+          </div>
+          <div class="field">
+            <label>نوع الشكوى *</label>
+            <select id="fCategory"></select>
+          </div>
+          <div class="field">
+            <label>الحالة *</label>
+            <select id="fStatus">
+              <option>جديد</option>
+              <option>قيد المتابعة</option>
+              <option>مغلقة</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>الملاحظات / تفاصيل الشكوى *</label>
+          <textarea id="fNotes" rows="3" required placeholder="اكتب تفاصيل البلاغ..."></textarea>
+        </div>
+        <div class="field">
+          <label>الإجراء المتخذ / الحل</label>
+          <input id="fAction" placeholder="مثال: تم التواصل مع الفرع وجاري الاستبدال" />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+          <button type="button" class="btn wa" id="modalWhatsAppBtn">إرسال واتساب للفرع</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn secondary" id="cancelModalBtn">إلغاء</button>
+            <button type="submit" class="btn ok">حفظ</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- مودال الإعدادات وأرقام واتساب الفروع واستيراد CSV -->
+    <div class="modal-backdrop hidden" id="settingsModal">
+      <div class="modal">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">الإعدادات / أرقام واتساب الفروع / CSV</h3>
+          <button type="button" class="btn secondary" id="closeSettingsBtn">✕</button>
+        </div>
+        <div class="field">
+          <label>رفع ملف CSV (التاريخ,العميل,الهاتف,الفرع,الأوردر,التصنيف,الحالة,الملاحظات)</label>
+          <input type="file" id="csvFileInput" accept=".csv" />
+        </div>
+        <h4 style="margin:14px 0 8px;">أرقام واتساب الفروع (لإرسال الشكاوى مباشرة للفرع)</h4>
+        <div class="grid-3" id="waNumbersGrid"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+          <button class="btn secondary" id="cancelSettingsBtn">إلغاء</button>
+          <button class="btn ok" id="saveSettingsBtn">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const BRANCHES = [
+        'الكوربه',
+        'روكسى',
+        'السابع',
+        'الرحاب',
+        'العبور',
+        'التجمع الخامس',
+        'الدقى',
+        'الشيراتون',
+        'مدينتى',
+        'مجمع البنوك',
+        'مفيدا',
+        'الجامعه الالمانيه',
+        'الجامعه الصينيه مصر الجديده',
+        'الجامعه الصينيه مدينه نصر',
+        'الجامعه بـــدر',
+        'الجامعه الاكاديميه البحريه'
+      ];
+
+      const AGGREGATORS = ['Talabat', 'Menus', 'Instashop', 'E-store', 'Haader', 'Hurry', 'Rabbit', 'Breadfast'];
+
+      const COMPLAINT_CATEGORIES = [
+        'تأخير',
+        'جوده',
+        'سوء تعبئه',
+        'جسم غريب',
+        'خطأ تشغيل',
+        'خطأ دليفرى',
+        'ناقص تشغيل',
+        'ناقص دليفرى',
+        'بارد',
+        'مندوب',
+        'عميل مدعى',
+        'اسعار',
+        'غير ذلك'
+      ];
+
+      const DELIVERY_ONLY_CATS = ['تأخير', 'سوء تعبئه', 'خطأ دليفرى', 'ناقص دليفرى', 'بارد', 'مندوب'];
+
+      const HD_CATS = COMPLAINT_CATEGORIES;
+      const TA_CATS = COMPLAINT_CATEGORIES;
+      const AGENT_ROWS_COUNT = 12;
+
+      const STORAGE_KEY = 'arabiata_complaints_v2';
+      const SETTINGS_KEY = 'arabiata_settings_v2';
+      const DAILY_BY_DATE_KEY = 'arabiata_daily_by_date_v1';
+      const LEGACY_DAILY_KEY = 'arabiata_daily_v2';
+
+      const todayStr = () => new Date().toISOString().slice(0, 10);
+      const nowTimeStr = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      function safeParse(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      const defaultItems = [
+        { id: 1, date: '2026-12-24', time: '02:15:00 م', branch: 'روكسى', orderType: 'HD', customer: 'أحمد علي', phone: '01019680383', category: 'ناقص دليفرى', status: 'جديد', action: 'تواصل مع الفرع', notes: 'ناقص صنف في الأوردر' },
+        { id: 2, date: '2026-12-24', time: '03:40:00 م', branch: 'العبور', orderType: 'HD', customer: 'كريم حسن', phone: '01141797861', category: 'تأخير', status: 'قيد المتابعة', action: 'متابعة الطيار', notes: 'تأخير 45 دقيقة' },
+        { id: 3, date: '2026-12-24', time: '05:05:00 م', branch: 'مدينتى', orderType: 'HD', customer: 'رامي محمد', phone: '01112615732', category: 'خطأ دليفرى', status: 'مغلقة', action: 'تم الاستبدال', notes: 'استلام صنف مختلف' }
+      ];
+
+      function createEmptyAgents() {
+        return Array.from({ length: AGENT_ROWS_COUNT }, (_, i) => ({
+          name: i === 0 ? 'محمود حمدي' : '',
+          attitude: 0,
+          wrong: 0,
+          missing: 0,
+          address: 0
+        }));
+      }
+
+      function createEmptyDayRecord() {
+        const sales = {};
+        const cancel = {};
+        BRANCHES.forEach(b => {
+          sales[b] = { sales: 0, tc: 0, Talabat: 0, Menus: 0, Instashop: 0, 'E-store': 0, Haader: 0, Hurry: 0, Rabbit: 0, Breadfast: 0 };
+          cancel[b] = { num: 0, val: 0 };
+        });
+        return {
+          sales,
+          cancel,
+          cc: { answered: 0, lost: 0, aht: '00:00', gos: '0' },
+          agents: createEmptyAgents()
+        };
+      }
+
+      function normalizeDayRecord(rec) {
+        const base = createEmptyDayRecord();
+        if (!rec || typeof rec !== 'object') return base;
+        BRANCHES.forEach(b => {
+          const s = rec.sales?.[b] || {};
+          base.sales[b] = {
+            sales: Number(s.sales || 0),
+            tc: Number(s.tc || 0),
+            Talabat: Number(s.Talabat || 0),
+            Menus: Number(s.Menus || 0),
+            Instashop: Number(s.Instashop || 0),
+            'E-store': Number(s['E-store'] || 0),
+            Haader: Number(s.Haader || 0),
+            Hurry: Number(s.Hurry || 0),
+            Rabbit: Number(s.Rabbit || 0),
+            Breadfast: Number(s.Breadfast || 0)
+          };
+          const c = rec.cancel?.[b] || {};
+          base.cancel[b] = { num: Number(c.num || 0), val: Number(c.val || 0) };
+        });
+        const rawGos = String(rec.cc?.gos ?? '0').replace(/%/g, '').trim();
+        base.cc = {
+          answered: Number(rec.cc?.answered || 0),
+          lost: Number(rec.cc?.lost || 0),
+          aht: rec.cc?.aht || '00:00',
+          gos: rawGos || '0'
+        };
+        const savedAgents = Array.isArray(rec.agents) ? rec.agents : [];
+        base.agents = Array.from({ length: AGENT_ROWS_COUNT }, (_, i) => {
+          const a = savedAgents[i] || {};
+          return {
+            name: a.name ?? (i === 0 ? 'محمود حمدي' : ''),
+            attitude: Number(a.attitude || 0),
+            wrong: Number(a.wrong || 0),
+            missing: Number(a.missing || 0),
+            address: Number(a.address || 0)
+          };
+        });
+        return base;
+      }
+
+      let state = safeParse(STORAGE_KEY, defaultItems);
+      if (!Array.isArray(state)) state = defaultItems;
+
+      let settings = safeParse(SETTINGS_KEY, { waNumbers: {} });
+      if (!settings || typeof settings !== 'object') settings = { waNumbers: {} };
+      if (!settings.waNumbers) settings.waNumbers = {};
+
+      let dailyByDate = safeParse(DAILY_BY_DATE_KEY, null);
+      if (!dailyByDate || typeof dailyByDate !== 'object') {
+        dailyByDate = {};
+        const legacy = safeParse(LEGACY_DAILY_KEY, null);
+        if (legacy) dailyByDate[todayStr()] = normalizeDayRecord(legacy);
+      }
+
+      let deletedState = [];
+      let currentView = 'live';
+      let dailyMode = 'single';
+      let selectedDate = todayStr();
+      let rangeFrom = todayStr();
+      let rangeTo = todayStr();
+
+      function ensureDay(dateKey) {
+        if (!dailyByDate[dateKey]) {
+          dailyByDate[dateKey] = createEmptyDayRecord();
+        } else {
+          dailyByDate[dateKey] = normalizeDayRecord(dailyByDate[dateKey]);
+        }
+        return dailyByDate[dateKey];
+      }
+
+      function getAggregatedDaily(fromKey, toKey) {
+        const result = createEmptyDayRecord();
+        const start = fromKey <= toKey ? fromKey : toKey;
+        const end = fromKey <= toKey ? toKey : fromKey;
+        const dates = Object.keys(dailyByDate).filter(d => d >= start && d <= end);
+
+        let gosSum = 0;
+        let gosCount = 0;
+
+        dates.forEach(d => {
+          const rec = normalizeDayRecord(dailyByDate[d]);
+          BRANCHES.forEach(b => {
+            result.sales[b].sales += rec.sales[b].sales;
+            result.sales[b].tc += rec.sales[b].tc;
+            AGGREGATORS.forEach(ag => {
+              result.sales[b][ag] += rec.sales[b][ag];
+            });
+            result.cancel[b].num += rec.cancel[b].num;
+            result.cancel[b].val += rec.cancel[b].val;
+          });
+          result.cc.answered += rec.cc.answered;
+          result.cc.lost += rec.cc.lost;
+          const g = Number(String(rec.cc.gos || '0').replace(/%/g, ''));
+          if (!Number.isNaN(g) && g > 0) {
+            gosSum += g;
+            gosCount++;
+          }
+          for (let i = 0; i < AGENT_ROWS_COUNT; i++) {
+            const src = rec.agents[i];
+            if (!result.agents[i].name && src.name) result.agents[i].name = src.name;
+            result.agents[i].attitude += src.attitude;
+            result.agents[i].wrong += src.wrong;
+            result.agents[i].missing += src.missing;
+            result.agents[i].address += src.address;
+          }
+        });
+
+        result.cc.aht = dates.length ? `${dates.length} أيام` : '00:00';
+        result.cc.gos = gosCount ? (gosSum / gosCount).toFixed(1) : '0';
+        return { record: result, daysCount: dates.length };
+      }
+
+      const saveAll = () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+          localStorage.setItem(DAILY_BY_DATE_KEY, JSON.stringify(dailyByDate));
+        } catch (err) {
+          console.error('Storage error:', err);
+        }
+      };
+
+      const populateDropdowns = () => {
+        const countLabel = document.getElementById('branchCountLabel');
+        if (countLabel) countLabel.textContent = `المدير العام • ${BRANCHES.length} فرع`;
+        const fBranch = document.getElementById('fBranch');
+        const filter = document.getElementById('branchFilter');
+        if (fBranch) fBranch.innerHTML = BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
+        if (filter) filter.innerHTML = `<option value="all">الفرع: جميع الفروع (${BRANCHES.length})</option>` + BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
+        updateCategoryOptions();
+      };
+
+      const updateCategoryOptions = () => {
+        const otEl = document.getElementById('fOrderType');
+        const catEl = document.getElementById('fCategory');
+        if (!otEl || !catEl) return;
+        const cats = otEl.value === 'TA' ? TA_CATS : HD_CATS;
+        catEl.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      };
+
+      const formatPhoneForWa = (raw) => {
+        const digits = String(raw || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.startsWith('20')) return digits;
+        if (digits.startsWith('0')) return '2' + digits;
+        return '20' + digits;
+      };
+
+      window.sendWhatsApp = (item) => {
+        const branchNum = formatPhoneForWa(settings.waNumbers?.[item.branch] || '');
+        if (!branchNum) {
+          alert(`من فضلك أضف رقم واتساب فرع "${item.branch}" من زر الإعدادات أولاً.`);
+          return;
+        }
+        const msg = [
+          `🚨 *شكوى جديدة - أرابياتا (arabiata)*`,
+          `📍 *الفرع:* ${item.branch}`,
+          `👤 *العميل:* ${item.customer}`,
+          `📞 *رقم التليفون:* ${item.phone}`,
+          `🧾 *نوع الأوردر:* ${item.orderType}`,
+          `🏷️ *التصنيف:* ${item.category}`,
+          `📅 *التاريخ:* ${item.date}`,
+          `📝 *التفاصيل:* ${item.notes}`,
+          `🛠️ *الإجراء:* ${item.action || 'لم يتم تحديد إجراء بعد'}`
+        ].join('\n');
+        window.open(`https://wa.me/${branchNum}?text=${encodeURIComponent(msg)}`, '_blank');
+      };
+
+      window.sendWhatsAppById = (id) => {
+        const item = state.find(x => x.id === id);
+        if (item) sendWhatsApp(item);
+      };
+
+      const filteredItems = () => {
+        const b = document.getElementById('branchFilter')?.value || 'all';
+        const q = (document.getElementById('phoneSearch')?.value || '').trim();
+        return state.filter(x => (b === 'all' || x.branch === b) && (!q || String(x.phone || '').includes(q)));
+      };
+
+      function getComplaintsForDailyScope() {
+        if (dailyMode === 'range') {
+          const start = rangeFrom <= rangeTo ? rangeFrom : rangeTo;
+          const end = rangeFrom <= rangeTo ? rangeTo : rangeFrom;
+          return state.filter(x => x.date >= start && x.date <= end);
+        }
+        return state.filter(x => x.date === selectedDate);
+      }
+
+      function renderDailyTables() {
+        const isRange = dailyMode === 'range';
+        const activeRecord = isRange
+          ? getAggregatedDaily(rangeFrom, rangeTo).record
+          : ensureDay(selectedDate);
+
+        const daysMatched = isRange ? getAggregatedDaily(rangeFrom, rangeTo).daysCount : 1;
+        document.getElementById('dailyDateLabel').textContent = isRange
+          ? `الفترة: ${rangeFrom} إلى ${rangeTo} (${daysMatched} أيام محفوظة)`
+          : `اليوم: ${selectedDate}`;
+        document.getElementById('dailyModeHint').textContent = isRange
+          ? 'وضع عرض فترة (تجميع تلقائي — للقراءة فقط)'
+          : 'وضع الإدخال اليومي (التعديل يُحفظ لليوم المختار)';
+
+        const scopedComplaints = getComplaintsForDailyScope();
+        const hdCounts = {};
+        const taCounts = {};
+        BRANCHES.forEach(b => {
+          hdCounts[b] = Object.fromEntries(HD_CATS.map(c => [c, 0]));
+          taCounts[b] = Object.fromEntries(TA_CATS.map(c => [c, 0]));
+        });
+        scopedComplaints.forEach(x => {
+          if (x.orderType === 'TA') {
+            if (taCounts[x.branch]?.[x.category] !== undefined) taCounts[x.branch][x.category]++;
+          } else {
+            if (hdCounts[x.branch]?.[x.category] !== undefined) hdCounts[x.branch][x.category]++;
+          }
+        });
+
+        const disabledAttr = isRange ? 'disabled' : '';
+
+        let totSales = 0, totTc = 0, totAgg = 0, totHdComp = 0, totDeliveryOnly = 0, totAllBranchComp = 0;
+        let totCNum = 0, totCVal = 0;
+        const aggTotals = Object.fromEntries(AGGREGATORS.map(a => [a, 0]));
+
+        const salesRows = BRANCHES.map(b => {
+          const row = activeRecord.sales[b];
+          const s = Number(row.sales || 0);
+          const tc = Number(row.tc || 0);
+          const avCh = tc ? (s / tc).toFixed(0) : 0;
+
+          const bHdComp = Object.values(hdCounts[b]).reduce((a, c) => a + c, 0);
+          const bTaComp = Object.values(taCounts[b]).reduce((a, c) => a + c, 0);
+          const bDeliveryOnly = DELIVERY_ONLY_CATS.reduce((acc, cat) => acc + Number(hdCounts[b][cat] || 0), 0);
+          const bAllBranchComp = bHdComp + bTaComp;
+
+          const bTotAgg = AGGREGATORS.reduce((acc, ag) => acc + Number(row[ag] || 0), 0);
+          const hdPct = tc ? ((bDeliveryOnly / tc) * 100).toFixed(1) + '%' : '0.0%';
+          const totPct = (tc + bTotAgg) ? ((bAllBranchComp / (tc + bTotAgg)) * 100).toFixed(1) + '%' : '0.0%';
+
+          const cNum = Number(activeRecord.cancel[b]?.num || 0);
+          const cVal = Number(activeRecord.cancel[b]?.val || 0);
+
+          totSales += s;
+          totTc += tc;
+          totAgg += bTotAgg;
+          totHdComp += bHdComp;
+          totDeliveryOnly += bDeliveryOnly;
+          totAllBranchComp += bAllBranchComp;
+          totCNum += cNum;
+          totCVal += cVal;
+          AGGREGATORS.forEach(ag => aggTotals[ag] += Number(row[ag] || 0));
+
+          return `<tr>
+            <td style="text-align:right;font-weight:600;">${b}</td>
+            <td><input class="cell-input" type="number" step="0.01" ${disabledAttr} value="${s}" onchange="updateDailySale('${b}','sales',this.value)"></td>
+            <td><input class="cell-input" type="number" ${disabledAttr} value="${tc}" onchange="updateDailySale('${b}','tc',this.value)"></td>
+            <td><strong>${avCh}</strong></td>
+            <td>${totPct}</td>
+            <td>${hdPct}</td>
+            <td><strong>${bHdComp}</strong></td>
+            <td><input class="cell-input" style="width:68px;" type="number" ${disabledAttr} value="${cNum}" onchange="updateCancel('${b}','num',this.value)"></td>
+            <td><input class="cell-input" style="width:76px;" type="number" step="0.01" ${disabledAttr} value="${cVal}" onchange="updateCancel('${b}','val',this.value)"></td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('salesTcTable').innerHTML = `
+          <thead>
+            <tr>
+              <th>Stores</th><th>Sales</th><th>TC</th><th>AV Ch</th><th>Comp % / Total</th><th>Comp % / HD</th><th>HD Complaints</th><th>Cancel Number</th><th>Cancel Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${salesRows}
+            <tr class="total-row">
+              <td>Total</td>
+              <td>${totSales.toFixed(2)}</td>
+              <td>${totTc}</td>
+              <td>${totTc ? (totSales / totTc).toFixed(0) : 0}</td>
+              <td>${(totTc + totAgg) ? ((totAllBranchComp / (totTc + totAgg)) * 100).toFixed(1) + '%' : '0.0%'}</td>
+              <td>${totTc ? ((totDeliveryOnly / totTc) * 100).toFixed(1) + '%' : '0.0%'}</td>
+              <td>${totHdComp}</td>
+              <td>${totCNum}</td>
+              <td>${totCVal.toFixed(2)}</td>
+            </tr>
+          </tbody>`;
+
+        const aggRows = BRANCHES.map(b => {
+          const row = activeRecord.sales[b];
+          const bTotAgg = AGGREGATORS.reduce((acc, ag) => acc + Number(row[ag] || 0), 0);
+          return `<tr>
+            <td style="text-align:right;font-weight:600;">${b}</td>
+            ${AGGREGATORS.map(ag => `<td><input class="cell-input" style="width:62px;" type="number" ${disabledAttr} value="${Number(row[ag]||0)}" onchange="updateDailySale('${b}','${ag}',this.value)"></td>`).join('')}
+            <td><strong>${bTotAgg}</strong></td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('aggregatorsTable').innerHTML = `
+          <thead>
+            <tr>
+              <th>Stores</th>
+              ${AGGREGATORS.map(a => `<th>${a}</th>`).join('')}
+              <th>TOT</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${aggRows}
+            <tr class="total-row">
+              <td>Total</td>
+              ${AGGREGATORS.map(a => `<td>${aggTotals[a]}</td>`).join('')}
+              <td>${totAgg}</td>
+            </tr>
+          </tbody>`;
+
+        const hdCatTotals = Object.fromEntries(HD_CATS.map(c => [c, 0]));
+        let hdGrand = 0;
+        const hdRows = BRANCHES.map(b => {
+          let rowSum = 0;
+          const cells = HD_CATS.map(c => {
+            const v = hdCounts[b][c];
+            rowSum += v; hdCatTotals[c] += v;
+            return `<td>${v || ''}</td>`;
+          }).join('');
+          hdGrand += rowSum;
+          return `<tr><td style="text-align:right;font-weight:600;">${b}</td>${cells}<td><strong>${rowSum}</strong></td></tr>`;
+        }).join('');
+        document.getElementById('hdComplaintsTable').innerHTML = `
+          <thead><tr><th>Stores</th>${HD_CATS.map(c => `<th>${c}</th>`).join('')}<th>Total</th></tr></thead>
+          <tbody>
+            ${hdRows}
+            <tr class="total-row"><td>Total Complaints</td>${HD_CATS.map(c => `<td>${hdCatTotals[c]}</td>`).join('')}<td>${hdGrand}</td></tr>
+          </tbody>`;
+
+        const taCatTotals = Object.fromEntries(TA_CATS.map(c => [c, 0]));
+        let taGrand = 0;
+        const taRows = BRANCHES.map(b => {
+          let rowSum = 0;
+          const cells = TA_CATS.map(c => {
+            const v = taCounts[b][c];
+            rowSum += v; taCatTotals[c] += v;
+            return `<td>${v || ''}</td>`;
+          }).join('');
+          taGrand += rowSum;
+          return `<tr><td style="text-align:right;font-weight:600;">${b}</td>${cells}<td><strong>${rowSum}</strong></td></tr>`;
+        }).join('');
+        document.getElementById('taComplaintsTable').innerHTML = `
+          <thead><tr><th>Stores</th>${TA_CATS.map(c => `<th>${c}</th>`).join('')}<th>Total</th></tr></thead>
+          <tbody>
+            ${taRows}
+            <tr class="total-row"><td>Total</td>${TA_CATS.map(c => `<td>${taCatTotals[c]}</td>`).join('')}<td>${taGrand}</td></tr>
+          </tbody>`;
+
+        const ans = Number(activeRecord.cc.answered || 0);
+        const lost = Number(activeRecord.cc.lost || 0);
+        const totCalls = ans + lost;
+        const eff = totCalls ? ((ans / totCalls) * 100).toFixed(1) + '%' : '0%';
+        const gosVal = String(activeRecord.cc.gos ?? '0').replace(/%/g, '');
+        document.getElementById('ccPerfTable').innerHTML = `
+          <tbody>
+            <tr><th>Answered Calls</th><td><input class="cell-input" type="number" ${disabledAttr} value="${ans}" onchange="updateCc('answered',this.value)"></td></tr>
+            <tr><th>Lost Calls</th><td><input class="cell-input" type="number" ${disabledAttr} value="${lost}" onchange="updateCc('lost',this.value)"></td></tr>
+            <tr><th>Total Calls</th><td><strong>${totCalls}</strong></td></tr>
+            <tr><th>Efficiency</th><td><strong>${eff}</strong></td></tr>
+            <tr><th>AHT</th><td><input class="cell-input" ${disabledAttr} value="${activeRecord.cc.aht}" onchange="updateCc('aht',this.value)"></td></tr>
+            <tr><th>Grade of Service</th><td><span class="pct-box"><input class="cell-input" style="width:62px;" type="number" step="0.1" ${disabledAttr} value="${gosVal}" onchange="updateCc('gos',this.value)"><span>%</span></span></td></tr>
+          </tbody>`;
+
+        const agents = activeRecord.agents || [];
+        let totAtt = 0, totWr = 0, totMs = 0, totAd = 0;
+        const agRows = agents.map((ag, i) => {
+          totAtt += Number(ag.attitude || 0);
+          totWr += Number(ag.wrong || 0);
+          totMs += Number(ag.missing || 0);
+          totAd += Number(ag.address || 0);
+          return `
+          <tr>
+            <td><input class="cell-input" style="width:130px;" ${disabledAttr} value="${ag.name || ''}" placeholder="اسم الموظف ${i + 1}" onchange="updateAgent(${i},'name',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.attitude || 0)}" onchange="updateAgent(${i},'attitude',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.wrong || 0)}" onchange="updateAgent(${i},'wrong',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.missing || 0)}" onchange="updateAgent(${i},'missing',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.address || 0)}" onchange="updateAgent(${i},'address',this.value)"></td>
+          </tr>`;
+        }).join('');
+        document.getElementById('agentTable').innerHTML = `
+          <thead><tr><th>Agent</th><th>Attitude</th><th>Wrong</th><th>Missing</th><th>Address</th></tr></thead>
+          <tbody>
+            ${agRows}
+            <tr class="total-row">
+              <td>Total</td>
+              <td>${totAtt}</td>
+              <td>${totWr}</td>
+              <td>${totMs}</td>
+              <td>${totAd}</td>
+            </tr>
+          </tbody>`;
+      }
+
+      window.updateDailySale = (branch, key, val) => {
+        if (dailyMode === 'range') return;
+        const rec = ensureDay(selectedDate);
+        rec.sales[branch][key] = Number(val || 0);
+        saveAll(); renderDailyTables();
+      };
+      window.updateCancel = (branch, key, val) => {
+        if (dailyMode === 'range') return;
+        const rec = ensureDay(selectedDate);
+        rec.cancel[branch][key] = Number(val || 0);
+        saveAll(); renderDailyTables();
+      };
+      window.updateCc = (key, val) => {
+        if (dailyMode === 'range') return;
+        const rec = ensureDay(selectedDate);
+        if (key === 'answered' || key === 'lost') {
+          rec.cc[key] = Number(val || 0);
+        } else if (key === 'gos') {
+          rec.cc.gos = String(val ?? '0').replace(/%/g, '').trim() || '0';
+        } else {
+          rec.cc[key] = val;
+        }
+        saveAll(); renderDailyTables();
+      };
+      window.updateAgent = (i, key, val) => {
+        if (dailyMode === 'range') return;
+        const rec = ensureDay(selectedDate);
+        rec.agents[i][key] = key === 'name' ? val : Number(val || 0);
+        saveAll(); renderDailyTables();
+      };
+
+      const renderBarRows = (entries, total) => {
+        if (!entries.length || !total) return '<div style="color:var(--muted);font-size:.86rem;">لا توجد بيانات كافية.</div>';
+        return entries.map(([k, v]) => {
+          const pct = total ? Math.round((v / total) * 100) : 0;
+          return `<div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:.86rem;"><span>${k}</span><span>${v} (${pct}%)</span></div>
+            <div style="height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--brand);"></div></div>
+          </div>`;
+        }).join('');
+      };
+
+      function render() {
+        const items = filteredItems();
+
+        document.getElementById('view-live').innerHTML = items.map(x => `
+          <article class="card">
+            <div class="card-top">
+              <strong>${x.customer}</strong>
+              <span class="pill">${x.status}</span>
+            </div>
+            <div style="font-size:.84rem;color:var(--muted);">${x.phone} • <strong>${x.branch}</strong> • ${x.orderType}</div>
+            <div><strong>${x.category}:</strong> ${x.notes}</div>
+            ${x.action ? `<div style="font-size:.82rem;color:var(--muted);"><strong>الإجراء:</strong> ${x.action}</div>` : ''}
+            <div style="font-size:.8rem;color:var(--muted);">التاريخ: ${x.date} • الوقت: <strong>${x.time || '—'}</strong></div>
+            <div class="actions">
+              <button class="btn wa" onclick="sendWhatsAppById(${x.id})">واتساب الفرع</button>
+              <button class="btn secondary" onclick="toggleStatus(${x.id})">تغيير الحالة</button>
+              <button class="btn secondary" onclick="editItem(${x.id})">تعديل</button>
+              <button class="btn danger" onclick="deleteItem(${x.id})">حذف</button>
+            </div>
+          </article>
+        `).join('') || '<div class="card">لا توجد بلاغات مطابقة.</div>';
+
+        document.getElementById('archiveBody').innerHTML = items.map(x => `
+          <tr>
+            <td>${x.date}</td><td>${x.time || '—'}</td><td>${x.customer}</td><td>${x.phone}</td><td><strong>${x.branch}</strong></td>
+            <td>${x.orderType}</td><td>${x.category}</td><td>${x.status}</td>
+            <td style="text-align:right;white-space:normal;">${x.notes}</td>
+            <td><button class="btn wa" style="padding:4px 8px;font-size:.75rem;" onclick="sendWhatsAppById(${x.id})">إرسال</button></td>
+          </tr>`).join('');
+
+        document.getElementById('view-deleted').innerHTML = deletedState.map(x => `
+          <article class="card">
+            <strong>${x.customer} (${x.branch})</strong>
+            <div>${x.notes}</div>
+            <div class="actions"><button class="btn ok" onclick="restoreItem(${x.id})">استرجاع</button></div>
+          </article>`).join('') || '<div class="card">لا توجد شكاوى محذوفة.</div>';
+
+        const total = state.length;
+        const closed = state.filter(x => x.status === 'مغلقة').length;
+        const openCount = total - closed;
+        const closeRate = total ? Math.round((closed / total) * 100) : 0;
+        const kpiHtml = `
+          <div class="kpi"><span>إجمالي الشكاوى</span><strong>${total}</strong></div>
+          <div class="kpi"><span>قيد المتابعة / جديد</span><strong>${openCount}</strong></div>
+          <div class="kpi"><span>تم الحل / مغلقة</span><strong>${closed}</strong></div>
+          <div class="kpi"><span>نسبة الإغلاق</span><strong>${closeRate}%</strong></div>
+        `;
+        document.getElementById('reportKpis').innerHTML = kpiHtml;
+        document.getElementById('execKpis').innerHTML = kpiHtml;
+
+        const cats = {};
+        state.forEach(x => cats[x.category] = (cats[x.category] || 0) + 1);
+        const catEntries = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+        document.getElementById('categoryBars').innerHTML = renderBarRows(catEntries, total);
+
+        const branchesMap = {};
+        state.forEach(x => branchesMap[x.branch] = (branchesMap[x.branch] || 0) + 1);
+        const branchEntries = Object.entries(branchesMap).sort((a, b) => b[1] - a[1]);
+        document.getElementById('branchBars').innerHTML = renderBarRows(branchEntries, total);
+
+        const orderBuckets = {
+          'تيك أواي / صالة (TA)': 0,
+          'دليفري (HD)': 0,
+          'شكوى فيدباك': 0,
+          'شكوى سوشيال ميديا': 0
+        };
+        state.forEach(x => {
+          const ot = String(x.orderType || '').trim();
+          if (ot === 'TA' || ot.includes('TA') || ot.includes('تيك')) {
+            orderBuckets['تيك أواي / صالة (TA)']++;
+          } else if (ot.includes('فيدباك') || ot.toLowerCase().includes('feedback')) {
+            orderBuckets['شكوى فيدباك']++;
+          } else if (ot.includes('سوشيال') || ot.toLowerCase().includes('social')) {
+            orderBuckets['شكوى سوشيال ميديا']++;
+          } else {
+            orderBuckets['دليفري (HD)']++;
+          }
+        });
+        const orderEntries = Object.entries(orderBuckets).sort((a, b) => b[1] - a[1]);
+        document.getElementById('orderTypeBars').innerHTML = renderBarRows(orderEntries, total);
+
+        document.getElementById('alertBanner').classList.toggle('hidden', openCount === 0);
+        if (currentView === 'daily') renderDailyTables();
+      }
+
+      window.toggleStatus = (id) => {
+        const order = ['جديد', 'قيد المتابعة', 'مغلقة'];
+        const item = state.find(x => x.id === id);
+        if (!item) return;
+        item.status = order[(order.indexOf(item.status) + 1) % order.length];
+        saveAll(); render();
+      };
+
+      window.editItem = (id) => {
+        const item = state.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editTime').value = item.time || nowTimeStr();
+        document.getElementById('fBranch').value = BRANCHES.includes(item.branch) ? item.branch : BRANCHES[0];
+        document.getElementById('fOrderType').value = item.orderType || 'HD';
+        updateCategoryOptions();
+        document.getElementById('fCustomer').value = item.customer;
+        document.getElementById('fPhone').value = item.phone;
+        document.getElementById('fCategory').value = COMPLAINT_CATEGORIES.includes(item.category) ? item.category : 'غير ذلك';
+        document.getElementById('fStatus').value = item.status;
+        document.getElementById('fAction').value = item.action || '';
+        document.getElementById('fNotes').value = item.notes;
+        document.getElementById('complaintModal').classList.remove('hidden');
+      };
+
+      window.deleteItem = (id) => {
+        const idx = state.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        deletedState.unshift(state[idx]);
+        state.splice(idx, 1);
+        saveAll(); render();
+      };
+
+      window.restoreItem = (id) => {
+        const idx = deletedState.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        state.unshift(deletedState[idx]);
+        deletedState.splice(idx, 1);
+        saveAll(); render();
+      };
+
+      window.arabiataForceLogin = function(e) {
+        if (e) e.preventDefault();
+        const loginEl = document.getElementById('loginScreen');
+        const appEl = document.getElementById('appShell');
+        const fabEl = document.getElementById('fabBtn');
+        if (loginEl) loginEl.classList.add('hidden');
+        if (appEl) {
+          appEl.classList.remove('hidden');
+          appEl.style.display = 'grid';
+        }
+        if (fabEl) fabEl.classList.remove('hidden');
+        document.getElementById('dailyDate').value = selectedDate;
+        document.getElementById('dailyFrom').value = rangeFrom;
+        document.getElementById('dailyTo').value = rangeTo;
+        try { populateDropdowns(); } catch (err) { console.error(err); }
+        try { render(); } catch (err) { console.error(err); }
+      };
+
+      document.getElementById('fOrderType').addEventListener('change', updateCategoryOptions);
+      document.getElementById('loginForm').addEventListener('submit', (e) => window.arabiataForceLogin(e));
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        const appEl = document.getElementById('appShell');
+        if (appEl) {
+          appEl.style.display = '';
+          appEl.classList.add('hidden');
+        }
+        document.getElementById('fabBtn').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentView = btn.dataset.view;
+          const titles = {
+            live: 'البث الحي للبلاغات',
+            daily: 'يومية الأوردرات — Call Center Daily Summary',
+            archive: 'أرشيف السحابة',
+            deleted: 'الشكاوى المحذوفة',
+            reports: 'تقارير الكفاءة',
+            exec: 'الإدارة العليا'
+          };
+          document.getElementById('pageTitle').textContent = titles[currentView];
+          ['live','daily','archive','deleted','reports','exec'].forEach(v => {
+            document.getElementById('view-' + v).classList.toggle('hidden', v !== currentView);
+          });
+          if (currentView === 'daily') {
+            try { renderDailyTables(); } catch (err) { console.error(err); }
+          }
+        });
+      });
+
+      const syncDailyModeUi = () => {
+        const isRange = document.getElementById('modeRange').checked;
+        dailyMode = isRange ? 'range' : 'single';
+        document.getElementById('singleDateWrap').classList.toggle('hidden', isRange);
+        document.getElementById('rangeDatesWrap').classList.toggle('hidden', !isRange);
+        renderDailyTables();
+      };
+      document.getElementById('modeSingle').addEventListener('change', syncDailyModeUi);
+      document.getElementById('modeRange').addEventListener('change', syncDailyModeUi);
+      document.getElementById('dailyDate').addEventListener('change', (e) => {
+        selectedDate = e.target.value || todayStr();
+        ensureDay(selectedDate);
+        renderDailyTables();
+      });
+      document.getElementById('dailyFrom').addEventListener('change', (e) => {
+        rangeFrom = e.target.value || todayStr();
+        renderDailyTables();
+      });
+      document.getElementById('dailyTo').addEventListener('change', (e) => {
+        rangeTo = e.target.value || todayStr();
+        renderDailyTables();
+      });
+
+      const openNew = () => {
+        document.getElementById('complaintForm').reset();
+        document.getElementById('editId').value = '';
+        document.getElementById('editTime').value = '';
+        updateCategoryOptions();
+        document.getElementById('complaintModal').classList.remove('hidden');
+      };
+      document.getElementById('openNewModalBtn').addEventListener('click', openNew);
+      document.getElementById('fabBtn').addEventListener('click', openNew);
+      ['closeModalBtn','cancelModalBtn'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => document.getElementById('complaintModal').classList.add('hidden'));
+      });
+
+      document.getElementById('modalWhatsAppBtn').addEventListener('click', () => {
+        const tempItem = {
+          date: todayStr(),
+          time: document.getElementById('editTime').value || nowTimeStr(),
+          branch: document.getElementById('fBranch').value,
+          orderType: document.getElementById('fOrderType').value,
+          customer: document.getElementById('fCustomer').value.trim() || 'غير محدد',
+          phone: document.getElementById('fPhone').value.trim() || 'غير محدد',
+          category: document.getElementById('fCategory').value,
+          status: document.getElementById('fStatus').value,
+          action: document.getElementById('fAction').value.trim(),
+          notes: document.getElementById('fNotes').value.trim() || 'بدون تفاصيل'
+        };
+        sendWhatsApp(tempItem);
+      });
+
+      document.getElementById('complaintForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = Number(document.getElementById('editId').value || 0);
+        const existingTime = document.getElementById('editTime').value;
+        const payload = {
+          id: editId || Date.now(),
+          date: selectedDate || todayStr(),
+          time: editId ? (existingTime || nowTimeStr()) : nowTimeStr(),
+          branch: document.getElementById('fBranch').value,
+          orderType: document.getElementById('fOrderType').value,
+          customer: document.getElementById('fCustomer').value.trim(),
+          phone: document.getElementById('fPhone').value.trim(),
+          category: document.getElementById('fCategory').value,
+          status: document.getElementById('fStatus').value,
+          action: document.getElementById('fAction').value.trim(),
+          notes: document.getElementById('fNotes').value.trim()
+        };
+        if (editId) {
+          state = state.map(x => x.id === editId ? payload : x);
+        } else {
+          state.unshift(payload);
+        }
+        saveAll();
+        document.getElementById('complaintModal').classList.add('hidden');
+        render();
+      });
+
+      document.getElementById('themeToggle').addEventListener('click', () => document.body.classList.toggle('dark'));
+      document.getElementById('alertBanner').addEventListener('click', (e) => e.currentTarget.classList.add('hidden'));
+      ['branchFilter','phoneSearch'].forEach(id => document.getElementById(id).addEventListener('input', render));
+      document.getElementById('saveDailyBtn').addEventListener('click', () => {
+        ensureDay(selectedDate);
+        saveAll();
+        alert(`تم حفظ يومية الأوردرات ليوم ${selectedDate} بنجاح.`);
+      });
+
+      document.getElementById('exportDailyCsvBtn').addEventListener('click', () => {
+        const rec = dailyMode === 'range' ? getAggregatedDaily(rangeFrom, rangeTo).record : ensureDay(selectedDate);
+        const header = ['Store','Sales','TC','AV_Ch',...AGGREGATORS,'TOT_Agg','Cancel_Num','Cancel_Val'].join(',') + '\n';
+        const rows = BRANCHES.map(b => {
+          const s = rec.sales[b];
+          const av = s.tc ? (s.sales / s.tc).toFixed(0) : 0;
+          const totAgg = AGGREGATORS.reduce((acc, ag) => acc + Number(s[ag] || 0), 0);
+          const c = rec.cancel[b];
+          return [`"${b}"`, s.sales, s.tc, av, ...AGGREGATORS.map(ag => s[ag]), totAgg, c.num, c.val].join(',');
+        }).join('\n');
+        const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = dailyMode === 'range' ? `arabiata-daily-${rangeFrom}-to-${rangeTo}.csv` : `arabiata-daily-${selectedDate}.csv`;
+        a.click();
+      });
+
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('waNumbersGrid').innerHTML = BRANCHES.map(b => `
+          <div class="field" style="margin-bottom:6px;">
+            <label style="font-size:.78rem;">${b}</label>
+            <input class="wa-input" data-branch="${b}" value="${settings.waNumbers?.[b] || ''}" placeholder="01xxxxxxxxx" />
+          </div>`).join('');
+        document.getElementById('settingsModal').classList.remove('hidden');
+      });
+      ['closeSettingsBtn','cancelSettingsBtn'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+      });
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        if (!settings.waNumbers) settings.waNumbers = {};
+        document.querySelectorAll('.wa-input').forEach(inp => {
+          settings.waNumbers[inp.dataset.branch] = inp.value.trim();
+        });
+        const file = document.getElementById('csvFileInput').files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const lines = reader.result.split(/\r?\n/).slice(1).filter(Boolean);
+            lines.forEach((line, i) => {
+              const [date, customer, phone, branch, orderType, category, status, notes] = line.split(',');
+              if (customer && notes) {
+                const rawBranch = (branch || '').trim();
+                state.unshift({
+                  id: Date.now() + i,
+                  date: (date || todayStr()).trim(),
+                  time: nowTimeStr(),
+                  customer: customer.trim(),
+                  phone: (phone || '').trim(),
+                  branch: BRANCHES.includes(rawBranch) ? rawBranch : BRANCHES[0],
+                  orderType: (orderType || 'HD').trim(),
+                  category: COMPLAINT_CATEGORIES.includes((category || '').trim()) ? category.trim() : 'غير ذلك',
+                  status: (status || 'جديد').trim(),
+                  action: '',
+                  notes: notes.trim()
+                });
+              }
+            });
+            saveAll(); render();
+          };
+          reader.readAsText(file);
+        } else {
+          saveAll(); render();
+        }
+        document.getElementById('settingsModal').classList.add('hidden');
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const header = 'التاريخ,الوقت,العميل,الهاتف,الفرع,الأوردر,التصنيف,الحالة,الملاحظات\n';
+        const rows = state.map(x => [x.date,x.time||'',x.customer,x.phone,x.branch,x.orderType,x.category,x.status,`"${(x.notes||'').replace(/"/g,'""')}"`].join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'arabiata-complaints.csv';
+        a.click();
+      });
+    </script>
+  </body>
+</html>
