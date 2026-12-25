@@ -39,6 +39,33 @@
       }
       .hidden { display: none !important; }
 
+      /* شارة حالة السحابة */
+      .cloud-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: .78rem;
+        font-weight: 700;
+        border: 1px solid transparent;
+      }
+      .cloud-badge.local {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fcd34d;
+      }
+      .cloud-badge.online {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #86efac;
+      }
+      .cloud-badge.offline {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fca5a5;
+      }
+
       /* شاشة تسجيل الدخول واللوجو */
       .login-wrap {
         min-height: 100vh;
@@ -98,7 +125,7 @@
         border-color: #d1d5db;
       }
 
-      /* التخطيط الرئيسي (RTL: القائمة الجانبية على اليمين، المحتوى على الشمال) */
+      /* التخطيط الرئيسي */
       .layout {
         display: grid;
         grid-template-columns: 250px 1fr;
@@ -394,7 +421,7 @@
         </div>
         <div class="field">
           <label>كلمة المرور</label>
-          <input type="password" id="loginPass" value="123456" required />
+          <input type="password" id="loginPass" value="191990" required />
         </div>
         <button class="btn" id="loginBtn" style="width:100%;padding:12px;font-size:.95rem;border-radius:12px;" type="button" onclick="arabiataForceLogin(event)">دخول للوحة التحكم</button>
       </form>
@@ -430,6 +457,7 @@
         <div class="topbar">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <strong id="pageTitle">البث الحي للبلاغات</strong>
+            <span id="cloudStatusBadge" class="cloud-badge local" title="حالة الاتصال بالسحابة">● جاري الفحص...</span>
             <select id="branchFilter" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></select>
             <input id="phoneSearch" placeholder="ابحث برقم الهاتف..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
           </div>
@@ -442,7 +470,7 @@
         <!-- 1. البث الحي -->
         <section id="view-live" class="cards"></section>
 
-        <!-- 2. يومية الأوردرات (Call Center Daily Summary) -->
+        <!-- 2. يومية الأوردرات -->
         <section id="view-daily" class="hidden">
           <div class="topbar" style="margin-bottom:10px;">
             <div>
@@ -455,7 +483,6 @@
             </div>
           </div>
 
-          <!-- شريط تحديد يوم معين أو فترة محددة -->
           <div class="date-bar">
             <label>
               <input type="radio" name="dailyMode" id="modeSingle" value="single" checked />
@@ -476,13 +503,11 @@
             <span class="range-note" id="dailyModeHint">وضع الإدخال اليومي (التعديل يُحفظ لليوم المختار)</span>
           </div>
 
-          <!-- أولاً: Sales & TC مع عمودي الإلغاءات (Cancel Number & Cancel Value) -->
           <div class="section-banner"><span>Sales & TC</span><span>المبيعات، الطلبات، الشكاوى، والإلغاءات بسبب الشكاوى</span></div>
           <div class="table-wrap" style="border-radius:0 0 14px 14px;">
             <table id="salesTcTable"></table>
           </div>
 
-          <!-- ثانياً: يومية الأجريجيتور تحت يومية الأوردرات -->
           <div class="section-banner"><span>يومية الأجريجيتور — Aggregators Daily</span><span>طلبات المنصات لكل فرع</span></div>
           <div class="table-wrap" style="border-radius:0 0 14px 14px;">
             <table id="aggregatorsTable"></table>
@@ -653,6 +678,10 @@
     </div>
 
     <script>
+      // إعدادات السحابة الاختيارية (Supabase)
+      const SB_URL = 'https://YOUR_PROJECT.supabase.co';
+      const SB_KEY = 'YOUR_ANON_KEY';
+
       const BRANCHES = [
         'الكوربه',
         'روكسى',
@@ -703,6 +732,33 @@
 
       const todayStr = () => new Date().toISOString().slice(0, 10);
       const nowTimeStr = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      function setCloudBadge(mode, text) {
+        const badge = document.getElementById('cloudStatusBadge');
+        if (!badge) return;
+        badge.className = `cloud-badge ${mode}`;
+        badge.textContent = text;
+      }
+
+      async function checkCloudStatus() {
+        if (!navigator.onLine) {
+          setCloudBadge('offline', '● غير متصل بالإنترنت');
+          return;
+        }
+        if (SB_URL.includes('YOUR_PROJECT') || SB_KEY.includes('YOUR_ANON_KEY')) {
+          setCloudBadge('local', '● محلي فقط (GitHub Pages بدون قاعدة بيانات)');
+          return;
+        }
+        try {
+          const res = await fetch(`${SB_URL}/rest/v1/complaints?select=id&limit=1`, {
+            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          setCloudBadge('online', '● متصل بالسحابة (Supabase)');
+        } catch {
+          setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
+        }
+      }
 
       function safeParse(key, fallback) {
         try {
@@ -1310,29 +1366,28 @@
         saveAll(); render();
       };
 
-window.arabiataForceLogin = function(e) {
-  if (e) e.preventDefault();
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPass').value.trim();
+      window.arabiataForceLogin = function(e) {
+        if (e) e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
 
-if (email.toLowerCase() !== 'admin@arabiata.local' || pass !== '191990') {
-  alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
-  return;
-}
+        if (email.toLowerCase() !== 'admin@arabiata.local' || pass !== '191990') {
+          alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+          return;
+        }
 
-
-  document.getElementById('loginScreen').classList.add('hidden');
-  const appEl = document.getElementById('appShell');
-  appEl.classList.remove('hidden');
-  appEl.style.display = 'grid';
-  document.getElementById('fabBtn').classList.remove('hidden');
-  document.getElementById('dailyDate').value = selectedDate;
-  document.getElementById('dailyFrom').value = rangeFrom;
-  document.getElementById('dailyTo').value = rangeTo;
-  populateDropdowns();
-  render();
-};
-
+        document.getElementById('loginScreen').classList.add('hidden');
+        const appEl = document.getElementById('appShell');
+        appEl.classList.remove('hidden');
+        appEl.style.display = 'grid';
+        document.getElementById('fabBtn').classList.remove('hidden');
+        document.getElementById('dailyDate').value = selectedDate;
+        document.getElementById('dailyFrom').value = rangeFrom;
+        document.getElementById('dailyTo').value = rangeTo;
+        populateDropdowns();
+        render();
+        checkCloudStatus();
+      };
 
       document.getElementById('fOrderType').addEventListener('change', updateCategoryOptions);
       document.getElementById('loginForm').addEventListener('submit', (e) => window.arabiataForceLogin(e));
@@ -1533,6 +1588,9 @@ if (email.toLowerCase() !== 'admin@arabiata.local' || pass !== '191990') {
         a.download = 'arabiata-complaints.csv';
         a.click();
       });
+
+      window.addEventListener('online', checkCloudStatus);
+      window.addEventListener('offline', checkCloudStatus);
     </script>
   </body>
 </html>
