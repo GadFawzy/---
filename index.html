@@ -16,8 +16,12 @@
         --muted: #6b7280;
         --border: #e5e7eb;
         --ok: #15803d;
+        --ok-soft: #dcfce7;
         --wa: #16a34a;
+        --warn: #b45309;
+        --warn-soft: #fef3c7;
         --danger: #b91c1c;
+        --danger-soft: #fee2e2;
       }
 
       body.dark {
@@ -28,6 +32,9 @@
         --muted: #9ca3af;
         --border: #2d3340;
         --brand-soft: rgba(153, 27, 27, 0.22);
+        --ok-soft: rgba(21, 128, 61, 0.2);
+        --warn-soft: rgba(180, 83, 9, 0.22);
+        --danger-soft: rgba(185, 28, 28, 0.22);
       }
 
       * { box-sizing: border-box; }
@@ -38,6 +45,17 @@
         color: var(--text);
       }
       .hidden { display: none !important; }
+
+      /* إزالة أسهم الأرقام */
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
 
       /* شارة حالة السحابة */
       .cloud-badge {
@@ -227,6 +245,10 @@
         color: var(--brand);
         font-weight: 700;
       }
+      .pill.ok { background: var(--ok-soft); color: var(--ok); }
+      .pill.warn { background: var(--warn-soft); color: var(--warn); }
+      .pill.danger { background: var(--danger-soft); color: var(--danger); }
+
       .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
       .actions button { padding: 6px 10px; font-size: .8rem; }
 
@@ -243,6 +265,7 @@
         padding: 15px;
       }
       .kpi strong { font-size: 1.55rem; color: var(--brand); display: block; margin-top: 6px; }
+      .kpi small { color: var(--muted); font-size: .75rem; display: block; margin-top: 4px; }
 
       .reports-grid {
         display: grid;
@@ -250,6 +273,18 @@
         gap: 14px;
         margin-top: 14px;
       }
+
+      .section-title {
+        margin: 18px 0 10px;
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: var(--brand-dark);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      body.dark .section-title { color: #fca5a5; }
 
       .table-wrap {
         overflow-x: auto;
@@ -315,6 +350,14 @@
       }
       body.dark .total-row td { color: #fecaca; }
 
+      /* خريطة الحرارة */
+      .heat-1 { background: rgba(254, 226, 226, 0.7); color: #991b1b; font-weight: 700; }
+      .heat-2 { background: rgba(252, 165, 165, 0.75); color: #7f1d1d; font-weight: 800; }
+      .heat-3 { background: #b91c1c; color: #fff; font-weight: 900; }
+      body.dark .heat-1 { background: rgba(185, 28, 28, 0.25); color: #fecaca; }
+      body.dark .heat-2 { background: rgba(185, 28, 28, 0.5); color: #fff; }
+      body.dark .heat-3 { background: #dc2626; color: #fff; }
+
       .date-bar {
         display: flex;
         flex-wrap: wrap;
@@ -345,6 +388,24 @@
         color: var(--brand);
         font-weight: 700;
       }
+
+      .exec-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .rank-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface-2);
+        font-size: .86rem;
+      }
+      .rank-item + .rank-item { margin-top: 8px; }
 
       .fab {
         position: fixed;
@@ -401,7 +462,7 @@
       @media (max-width: 860px) {
         .layout { grid-template-columns: 1fr; }
         .sidebar { border-left: 0; border-bottom: 1px solid var(--border); }
-        .grid-2, .grid-3, .reports-grid { grid-template-columns: 1fr; }
+        .grid-2, .grid-3, .reports-grid, .exec-grid { grid-template-columns: 1fr; }
         .alert-banner { right: 92px; font-size: .78rem; }
       }
     </style>
@@ -462,6 +523,7 @@
             <input id="phoneSearch" placeholder="ابحث برقم الهاتف..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary" id="syncNowBtn">مزامنة السحابة</button>
             <button class="btn secondary" id="exportCsvBtn">تصدير CSV</button>
             <button class="btn" id="openNewModalBtn">+ بلاغ جديد</button>
           </div>
@@ -568,6 +630,7 @@
         <!-- 5. تقارير الكفاءة -->
         <section id="view-reports" class="hidden">
           <div class="kpis" id="reportKpis"></div>
+
           <div class="card">
             <h3 style="margin:0 0 10px;">توزيع الشكاوى حسب التصنيف</h3>
             <div id="categoryBars"></div>
@@ -583,11 +646,83 @@
               <div id="orderTypeBars"></div>
             </div>
           </div>
+
+          <!-- 1. فجوة شكاوى الدليفري الحقيقية -->
+          <div class="section-title">
+            <span>فجوة شكاوى الدليفري الحقيقية (دليفري vs تشغيل وجودة)</span>
+            <span style="font-size:.78rem;color:var(--muted);font-weight:500;">فصل مشاكل الطيارين والتوصيل عن مشاكل المطبخ والمنتج</span>
+          </div>
+          <div class="reports-grid" style="margin-top:0;">
+            <div class="card">
+              <h3 style="margin:0 0 10px;">مقارنة نسبة شكاوى التوصيل الفعلية بالتشغيل</h3>
+              <div id="deliveryGapBars"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 10px;">أكثر الفروع فجوة في الدليفري (معدل Comp % / HD)</h3>
+              <div id="deliveryGapTableWrap"></div>
+            </div>
+          </div>
+
+          <!-- 2. تقارير التشغيل والجودة والخطورة -->
+          <div class="section-title">
+            <span>تقارير التشغيل والجودة والخطورة</span>
+            <span style="font-size:.78rem;color:var(--muted);font-weight:500;">بلاغات حرجة، خريطة حرارية، عملاء متكررون، وأعمار البلاغات المفتوحة</span>
+          </div>
+
+          <div class="kpis" id="criticalKpis"></div>
+
+          <div class="section-banner"><span>مصفوفة الفرع × التصنيف (Heatmap)</span><span>الألوان الأغمق = تكرار أعلى</span></div>
+          <div class="table-wrap" style="border-radius:0 0 14px 14px;">
+            <table id="heatmapTable"></table>
+          </div>
+
+          <div class="reports-grid" style="margin-top:0;">
+            <div class="card">
+              <h3 style="margin:0 0 10px;">العملاء المتكررون (Repeat Callers)</h3>
+              <div id="repeatCallersWrap"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 10px;">أعمار البلاغات المفتوحة (SLA Aging)</h3>
+              <div id="agingWrap"></div>
+            </div>
+          </div>
+
+          <!-- 3. ترتيب شكاوى الموظفين -->
+          <div class="section-title">
+            <span>ترتيب شكاوى الموظفين (Agent Complaints Ranking)</span>
+            <span style="font-size:.78rem;color:var(--muted);font-weight:500;">مجمعة حسب الفترة المختارة في يومية الأوردرات</span>
+          </div>
+          <div class="table-wrap">
+            <table id="agentRankTable" style="min-width:100%;"></table>
+          </div>
         </section>
 
-        <!-- 6. الإدارة العليا -->
+        <!-- 6. الإدارة العليا (لوحة استثنائية تنفيذية) -->
         <section id="view-exec" class="hidden">
           <div class="kpis" id="execKpis"></div>
+
+          <div class="section-title">
+            <span>اللوحة الاستثنائية التنفيذية (Executive Exception Board)</span>
+            <span style="font-size:.78rem;color:var(--muted);font-weight:500;">أبرز التنبيهات، أفضل وأسوأ الفروع، وخسائر الإلغاء</span>
+          </div>
+
+          <div class="kpis" id="execAlertKpis"></div>
+
+          <div class="exec-grid">
+            <div class="card">
+              <h3 style="margin:0 0 10px;color:var(--ok);">أفضل 3 فروع (الأقل في معدل الشكاوى / الأفضل التزاماً)</h3>
+              <div id="execBestBranches"></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 10px;color:var(--danger);">أسوأ 3 فروع (الأعلى في الشكاوى أو الخسائر)</h3>
+              <div id="execWorstBranches"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <h3 style="margin:0 0 10px;">تنبيهات الحالات الحرجة والبلاغات المتأخرة</h3>
+            <div id="execCriticalList"></div>
+          </div>
         </section>
       </main>
     </div>
@@ -677,10 +812,14 @@
       </div>
     </div>
 
-    <script>
-      // إعدادات السحابة الاختيارية (Supabase)
-      const SB_URL = 'https://hnbuczydluivjczmqasg.supabase.co';
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuYnVjenlkbHVpdmpjem1xYXNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTE1MzcsImV4cCI6MjExMzcyNzUzN30.9ZPP5KbCY7XRMj1856Tixsg-uqXgepOICepkvbKEbfk';
+    <script type="module">
+      import { ConvexClient } from "https://esm.sh/convex@1.17.4/browser";
+
+      // ضع رابط مشروعك من Convex هنا (شكله: https://xxxx.convex.cloud)
+      const CONVEX_URL = "https://striped-lion-916.eu-west-1.convex.cloud";
+      const convexClient = CONVEX_URL.includes("YOUR_DEPLOYMENT")
+        ? null
+        : new ConvexClient(CONVEX_URL);
 
       const BRANCHES = [
         'الكوربه',
@@ -720,45 +859,216 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       ];
 
       const DELIVERY_ONLY_CATS = ['تأخير', 'سوء تعبئه', 'خطأ دليفرى', 'ناقص دليفرى', 'بارد', 'مندوب'];
+      const OPS_QUALITY_CATS = ['جوده', 'جسم غريب', 'خطأ تشغيل', 'ناقص تشغيل', 'اسعار'];
+      const CRITICAL_CATS = ['جسم غريب', 'جوده', 'عميل مدعى'];
 
       const HD_CATS = COMPLAINT_CATEGORIES;
       const TA_CATS = COMPLAINT_CATEGORIES;
       const AGENT_ROWS_COUNT = 12;
 
       const STORAGE_KEY = 'arabiata_complaints_v2';
+      const DELETED_KEY = 'arabiata_deleted_v2';
       const SETTINGS_KEY = 'arabiata_settings_v2';
       const DAILY_BY_DATE_KEY = 'arabiata_daily_by_date_v1';
       const LEGACY_DAILY_KEY = 'arabiata_daily_v2';
 
-      const todayStr = () => new Date().toISOString().slice(0, 10);
+      // دالة تعقيم النصوص لمنع ثغرات XSS
+      const escapeHtml = (val) => String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      // تاريخ اليوم بالتوقيت المحلي بدلاً من UTC
+      const todayStr = () => {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+
       const nowTimeStr = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-      function setCloudBadge(mode, text) {
+      // تحليل سطر CSV مع دعم الفواصل داخل علامات التنصيص
+      function parseCsvLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      const emptyNumVal = (v) => {
+        const n = Number(v || 0);
+        return n ? String(n) : '';
+      };
+
+      function setCloudBadge(mode, text, title = '') {
         const badge = document.getElementById('cloudStatusBadge');
         if (!badge) return;
         badge.className = `cloud-badge ${mode}`;
         badge.textContent = text;
+        if (title) badge.title = title;
       }
 
-      async function checkCloudStatus() {
-        if (!navigator.onLine) {
-          setCloudBadge('offline', '● غير متصل بالإنترنت');
-          return;
-        }
-        if (SB_URL.includes('YOUR_PROJECT') || SB_KEY.includes('YOUR_ANON_KEY')) {
-          setCloudBadge('local', '● محلي فقط (GitHub Pages بدون قاعدة بيانات)');
-          return;
-        }
-        try {
-          const res = await fetch(`${SB_URL}/rest/v1/complaints?select=id&limit=1`, {
-            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          setCloudBadge('online', '● متصل بالسحابة (Supabase)');
-        } catch {
-          setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
-        }
+      let unsubscribeComplaints = null;
+      let unsubscribeDaily = null;
+      let unsubscribeSettings = null;
+      let isSyncing = false;
+      let pendingCloudPush = false;
+
+      function complaintToConvexRow(item, isDeleted = false) {
+        return {
+          legacyId: Number(item.id),
+          date: item.date || todayStr(),
+          time: item.time || '',
+          branch: item.branch || BRANCHES[0],
+          orderType: item.orderType || 'HD',
+          customer: item.customer || '',
+          phone: item.phone || '',
+          category: item.category || 'غير ذلك',
+          status: item.status || 'جديد',
+          action: item.action || '',
+          notes: item.notes || '',
+          isDeleted: Boolean(isDeleted),
+          updatedAt: Date.now()
+        };
       }
+
+      function convexRowToComplaint(row) {
+        return {
+          id: Number(row.legacyId),
+          date: row.date || todayStr(),
+          time: row.time || '',
+          branch: row.branch || BRANCHES[0],
+          orderType: row.orderType || 'HD',
+          customer: row.customer || '',
+          phone: row.phone || '',
+          category: row.category || 'غير ذلك',
+          status: row.status || 'جديد',
+          action: row.action || '',
+          notes: row.notes || ''
+        };
+      }
+
+      async function pushAllToConvex() {
+        if (!navigator.onLine || !convexClient) return;
+
+        const complaintRows = [
+          ...state.map(x => complaintToConvexRow(x, false)),
+          ...deletedState.map(x => complaintToConvexRow(x, true))
+        ];
+        if (complaintRows.length) {
+          await convexClient.mutation('complaints:upsertBatch', { rows: complaintRows });
+        }
+
+        const dailyRows = Object.entries(dailyByDate || {}).map(([dateKey, payload]) => ({
+          dateKey,
+          payload: normalizeDayRecord(payload),
+          updatedAt: Date.now()
+        }));
+        if (dailyRows.length) {
+          await convexClient.mutation('dailyRecords:upsertBatch', { rows: dailyRows });
+        }
+
+        await convexClient.mutation('settings:upsertDefault', {
+          waNumbers: settings.waNumbers || {},
+          updatedAt: Date.now()
+        });
+      }
+
+      function startConvexSubscriptions() {
+        if (!convexClient || unsubscribeComplaints) return;
+
+        unsubscribeComplaints = convexClient.onUpdate('complaints:listAll', {}, (rows) => {
+          if (!Array.isArray(rows)) return;
+          const activeRemote = rows.filter(r => !r.isDeleted).map(convexRowToComplaint);
+          const deletedRemote = rows.filter(r => r.isDeleted).map(convexRowToComplaint);
+
+          state = activeRemote.sort((a, b) => Number(b.id) - Number(a.id));
+          deletedState = deletedRemote.sort((a, b) => Number(b.id) - Number(a.id));
+
+          saveLocalOnly();
+          setCloudBadge('online', '● متصل ومتزامن (Convex)', 'بث لحظي نشط');
+          render();
+        });
+
+        unsubscribeDaily = convexClient.onUpdate('dailyRecords:listAll', {}, (rows) => {
+          if (!Array.isArray(rows)) return;
+          const nextDaily = {};
+          rows.forEach(row => {
+            if (row?.dateKey && row?.payload) {
+              nextDaily[row.dateKey] = normalizeDayRecord(row.payload);
+            }
+          });
+          if (Object.keys(nextDaily).length) {
+            dailyByDate = nextDaily;
+          }
+          saveLocalOnly();
+          if (currentView === 'daily') renderDailyTables();
+        });
+
+        unsubscribeSettings = convexClient.onUpdate('settings:getDefault', {}, (doc) => {
+          if (doc?.waNumbers) {
+            settings.waNumbers = { ...(settings.waNumbers || {}), ...doc.waNumbers };
+            saveLocalOnly();
+          }
+        });
+      }
+
+      window.syncCloud = async function syncCloud(mode = 'merge') {
+        if (!navigator.onLine) {
+          setCloudBadge('offline', '● غير متصل بالإنترنت (محلي)', 'لا يوجد اتصال بالإنترنت');
+          return;
+        }
+        if (!convexClient) {
+          setCloudBadge('local', '● محلي فقط (أضف CONVEX_URL)', 'افتح الملف وضع رابط مشروع Convex');
+          return;
+        }
+        if (isSyncing) {
+          pendingCloudPush = true;
+          return;
+        }
+        isSyncing = true;
+        setCloudBadge('local', '● جاري المزامنة...', 'جاري الاتصال بـ Convex');
+        try {
+          startConvexSubscriptions();
+          if (mode === 'push' || mode === 'merge') {
+            await pushAllToConvex();
+          }
+          setCloudBadge('online', '● متصل ومتزامن (Convex)', 'تمت المزامنة بنجاح');
+          render();
+        } catch (err) {
+          console.error('Convex sync error:', err);
+          setCloudBadge('offline', '● تعذرت المزامنة (Convex)', String(err?.message || err));
+        } finally {
+          isSyncing = false;
+          if (pendingCloudPush) {
+            pendingCloudPush = false;
+            window.syncCloud('push');
+          }
+        }
+      };
+
+      window.checkCloudStatus = () => window.syncCloud('merge');
 
       function safeParse(key, fallback) {
         try {
@@ -797,7 +1107,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         return {
           sales,
           cancel,
-          cc: { answered: 0, lost: 0, aht: '00:00', gos: '0' },
+          cc: { answered: 0, lost: 0, aht: '', gos: '0' },
           agents: createEmptyAgents()
         };
       }
@@ -826,7 +1136,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         base.cc = {
           answered: Number(rec.cc?.answered || 0),
           lost: Number(rec.cc?.lost || 0),
-          aht: rec.cc?.aht || '00:00',
+          aht: rec.cc?.aht && rec.cc.aht !== '00:00' ? rec.cc.aht : '',
           gos: rawGos || '0'
         };
         const savedAgents = Array.isArray(rec.agents) ? rec.agents : [];
@@ -846,6 +1156,9 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       let state = safeParse(STORAGE_KEY, defaultItems);
       if (!Array.isArray(state)) state = defaultItems;
 
+      let deletedState = safeParse(DELETED_KEY, []);
+      if (!Array.isArray(deletedState)) deletedState = [];
+
       let settings = safeParse(SETTINGS_KEY, { waNumbers: {} });
       if (!settings || typeof settings !== 'object') settings = { waNumbers: {} };
       if (!settings.waNumbers) settings.waNumbers = {};
@@ -857,7 +1170,6 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         if (legacy) dailyByDate[todayStr()] = normalizeDayRecord(legacy);
       }
 
-      let deletedState = [];
       let currentView = 'live';
       let dailyMode = 'single';
       let selectedDate = todayStr();
@@ -910,19 +1222,29 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           }
         });
 
-        result.cc.aht = dates.length ? `${dates.length} أيام` : '00:00';
+        result.cc.aht = dates.length ? `${dates.length} أيام` : '';
         result.cc.gos = gosCount ? (gosSum / gosCount).toFixed(1) : '0';
         return { record: result, daysCount: dates.length };
       }
 
-      const saveAll = () => {
+      const getActiveDailyRecord = () => dailyMode === 'range'
+        ? getAggregatedDaily(rangeFrom, rangeTo).record
+        : ensureDay(selectedDate);
+
+      function saveLocalOnly() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(DELETED_KEY, JSON.stringify(deletedState));
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
           localStorage.setItem(DAILY_BY_DATE_KEY, JSON.stringify(dailyByDate));
         } catch (err) {
           console.error('Storage error:', err);
         }
+      }
+
+      const saveAll = () => {
+        saveLocalOnly();
+        window.syncCloud('push');
       };
 
       const populateDropdowns = () => {
@@ -930,8 +1252,8 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         if (countLabel) countLabel.textContent = `المدير العام • ${BRANCHES.length} فرع`;
         const fBranch = document.getElementById('fBranch');
         const filter = document.getElementById('branchFilter');
-        if (fBranch) fBranch.innerHTML = BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
-        if (filter) filter.innerHTML = `<option value="all">الفرع: جميع الفروع (${BRANCHES.length})</option>` + BRANCHES.map(b => `<option value="${b}">${b}</option>`).join('');
+        if (fBranch) fBranch.innerHTML = BRANCHES.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        if (filter) filter.innerHTML = `<option value="all">الفرع: جميع الفروع (${BRANCHES.length})</option>` + BRANCHES.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
         updateCategoryOptions();
       };
 
@@ -940,7 +1262,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         const catEl = document.getElementById('fCategory');
         if (!otEl || !catEl) return;
         const cats = otEl.value === 'TA' ? TA_CATS : HD_CATS;
-        catEl.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        catEl.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       };
 
       const formatPhoneForWa = (raw) => {
@@ -993,9 +1315,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 
       function renderDailyTables() {
         const isRange = dailyMode === 'range';
-        const activeRecord = isRange
-          ? getAggregatedDaily(rangeFrom, rangeTo).record
-          : ensureDay(selectedDate);
+        const activeRecord = getActiveDailyRecord();
 
         const daysMatched = isRange ? getAggregatedDaily(rangeFrom, rangeTo).daysCount : 1;
         document.getElementById('dailyDateLabel').textContent = isRange
@@ -1054,16 +1374,17 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           totCVal += cVal;
           AGGREGATORS.forEach(ag => aggTotals[ag] += Number(row[ag] || 0));
 
+          const eb = escapeHtml(b);
           return `<tr>
-            <td style="text-align:right;font-weight:600;">${b}</td>
-            <td><input class="cell-input" type="number" step="0.01" ${disabledAttr} value="${s}" onchange="updateDailySale('${b}','sales',this.value)"></td>
-            <td><input class="cell-input" type="number" ${disabledAttr} value="${tc}" onchange="updateDailySale('${b}','tc',this.value)"></td>
+            <td style="text-align:right;font-weight:600;">${eb}</td>
+            <td><input class="cell-input" type="text" inputmode="decimal" ${disabledAttr} value="${emptyNumVal(s)}" onchange="updateDailySale('${eb}','sales',this.value)"></td>
+            <td><input class="cell-input" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(tc)}" onchange="updateDailySale('${eb}','tc',this.value)"></td>
             <td><strong>${avCh}</strong></td>
             <td>${totPct}</td>
             <td>${hdPct}</td>
             <td><strong>${bHdComp}</strong></td>
-            <td><input class="cell-input" style="width:68px;" type="number" ${disabledAttr} value="${cNum}" onchange="updateCancel('${b}','num',this.value)"></td>
-            <td><input class="cell-input" style="width:76px;" type="number" step="0.01" ${disabledAttr} value="${cVal}" onchange="updateCancel('${b}','val',this.value)"></td>
+            <td><input class="cell-input" style="width:68px;" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(cNum)}" onchange="updateCancel('${eb}','num',this.value)"></td>
+            <td><input class="cell-input" style="width:76px;" type="text" inputmode="decimal" ${disabledAttr} value="${emptyNumVal(cVal)}" onchange="updateCancel('${eb}','val',this.value)"></td>
           </tr>`;
         }).join('');
 
@@ -1091,9 +1412,10 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         const aggRows = BRANCHES.map(b => {
           const row = activeRecord.sales[b];
           const bTotAgg = AGGREGATORS.reduce((acc, ag) => acc + Number(row[ag] || 0), 0);
+          const eb = escapeHtml(b);
           return `<tr>
-            <td style="text-align:right;font-weight:600;">${b}</td>
-            ${AGGREGATORS.map(ag => `<td><input class="cell-input" style="width:62px;" type="number" ${disabledAttr} value="${Number(row[ag]||0)}" onchange="updateDailySale('${b}','${ag}',this.value)"></td>`).join('')}
+            <td style="text-align:right;font-weight:600;">${eb}</td>
+            ${AGGREGATORS.map(ag => `<td><input class="cell-input" style="width:62px;" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(row[ag])}" onchange="updateDailySale('${eb}','${escapeHtml(ag)}',this.value)"></td>`).join('')}
             <td><strong>${bTotAgg}</strong></td>
           </tr>`;
         }).join('');
@@ -1102,7 +1424,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           <thead>
             <tr>
               <th>Stores</th>
-              ${AGGREGATORS.map(a => `<th>${a}</th>`).join('')}
+              ${AGGREGATORS.map(a => `<th>${escapeHtml(a)}</th>`).join('')}
               <th>TOT</th>
             </tr>
           </thead>
@@ -1125,10 +1447,10 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
             return `<td>${v || ''}</td>`;
           }).join('');
           hdGrand += rowSum;
-          return `<tr><td style="text-align:right;font-weight:600;">${b}</td>${cells}<td><strong>${rowSum}</strong></td></tr>`;
+          return `<tr><td style="text-align:right;font-weight:600;">${escapeHtml(b)}</td>${cells}<td><strong>${rowSum}</strong></td></tr>`;
         }).join('');
         document.getElementById('hdComplaintsTable').innerHTML = `
-          <thead><tr><th>Stores</th>${HD_CATS.map(c => `<th>${c}</th>`).join('')}<th>Total</th></tr></thead>
+          <thead><tr><th>Stores</th>${HD_CATS.map(c => `<th>${escapeHtml(c)}</th>`).join('')}<th>Total</th></tr></thead>
           <tbody>
             ${hdRows}
             <tr class="total-row"><td>Total Complaints</td>${HD_CATS.map(c => `<td>${hdCatTotals[c]}</td>`).join('')}<td>${hdGrand}</td></tr>
@@ -1144,10 +1466,10 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
             return `<td>${v || ''}</td>`;
           }).join('');
           taGrand += rowSum;
-          return `<tr><td style="text-align:right;font-weight:600;">${b}</td>${cells}<td><strong>${rowSum}</strong></td></tr>`;
+          return `<tr><td style="text-align:right;font-weight:600;">${escapeHtml(b)}</td>${cells}<td><strong>${rowSum}</strong></td></tr>`;
         }).join('');
         document.getElementById('taComplaintsTable').innerHTML = `
-          <thead><tr><th>Stores</th>${TA_CATS.map(c => `<th>${c}</th>`).join('')}<th>Total</th></tr></thead>
+          <thead><tr><th>Stores</th>${TA_CATS.map(c => `<th>${escapeHtml(c)}</th>`).join('')}<th>Total</th></tr></thead>
           <tbody>
             ${taRows}
             <tr class="total-row"><td>Total</td>${TA_CATS.map(c => `<td>${taCatTotals[c]}</td>`).join('')}<td>${taGrand}</td></tr>
@@ -1157,15 +1479,16 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         const lost = Number(activeRecord.cc.lost || 0);
         const totCalls = ans + lost;
         const eff = totCalls ? ((ans / totCalls) * 100).toFixed(1) + '%' : '0%';
-        const gosVal = String(activeRecord.cc.gos ?? '0').replace(/%/g, '');
+        const gosNum = Number(String(activeRecord.cc.gos ?? '0').replace(/%/g, ''));
+        const gosVal = gosNum ? String(gosNum) : '';
         document.getElementById('ccPerfTable').innerHTML = `
           <tbody>
-            <tr><th>Answered Calls</th><td><input class="cell-input" type="number" ${disabledAttr} value="${ans}" onchange="updateCc('answered',this.value)"></td></tr>
-            <tr><th>Lost Calls</th><td><input class="cell-input" type="number" ${disabledAttr} value="${lost}" onchange="updateCc('lost',this.value)"></td></tr>
+            <tr><th>Answered Calls</th><td><input class="cell-input" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(ans)}" onchange="updateCc('answered',this.value)"></td></tr>
+            <tr><th>Lost Calls</th><td><input class="cell-input" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(lost)}" onchange="updateCc('lost',this.value)"></td></tr>
             <tr><th>Total Calls</th><td><strong>${totCalls}</strong></td></tr>
             <tr><th>Efficiency</th><td><strong>${eff}</strong></td></tr>
-            <tr><th>AHT</th><td><input class="cell-input" ${disabledAttr} value="${activeRecord.cc.aht}" onchange="updateCc('aht',this.value)"></td></tr>
-            <tr><th>Grade of Service</th><td><span class="pct-box"><input class="cell-input" style="width:62px;" type="number" step="0.1" ${disabledAttr} value="${gosVal}" onchange="updateCc('gos',this.value)"><span>%</span></span></td></tr>
+            <tr><th>AHT</th><td><input class="cell-input" ${disabledAttr} value="${escapeHtml(activeRecord.cc.aht || '')}" onchange="updateCc('aht',this.value)"></td></tr>
+            <tr><th>Grade of Service</th><td><span class="pct-box"><input class="cell-input" style="width:62px;" type="text" inputmode="decimal" ${disabledAttr} value="${escapeHtml(gosVal)}" onchange="updateCc('gos',this.value)"><span>%</span></span></td></tr>
           </tbody>`;
 
         const agents = activeRecord.agents || [];
@@ -1177,11 +1500,11 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           totAd += Number(ag.address || 0);
           return `
           <tr>
-            <td><input class="cell-input" style="width:130px;" ${disabledAttr} value="${ag.name || ''}" placeholder="اسم الموظف ${i + 1}" onchange="updateAgent(${i},'name',this.value)"></td>
-            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.attitude || 0)}" onchange="updateAgent(${i},'attitude',this.value)"></td>
-            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.wrong || 0)}" onchange="updateAgent(${i},'wrong',this.value)"></td>
-            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.missing || 0)}" onchange="updateAgent(${i},'missing',this.value)"></td>
-            <td><input class="cell-input" style="width:52px;" type="number" ${disabledAttr} value="${Number(ag.address || 0)}" onchange="updateAgent(${i},'address',this.value)"></td>
+            <td><input class="cell-input" style="width:130px;" ${disabledAttr} value="${escapeHtml(ag.name || '')}" placeholder="اسم الموظف ${i + 1}" onchange="updateAgent(${i},'name',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(ag.attitude)}" onchange="updateAgent(${i},'attitude',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(ag.wrong)}" onchange="updateAgent(${i},'wrong',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(ag.missing)}" onchange="updateAgent(${i},'missing',this.value)"></td>
+            <td><input class="cell-input" style="width:52px;" type="text" inputmode="numeric" ${disabledAttr} value="${emptyNumVal(ag.address)}" onchange="updateAgent(${i},'address',this.value)"></td>
           </tr>`;
         }).join('');
         document.getElementById('agentTable').innerHTML = `
@@ -1201,44 +1524,225 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       window.updateDailySale = (branch, key, val) => {
         if (dailyMode === 'range') return;
         const rec = ensureDay(selectedDate);
-        rec.sales[branch][key] = Number(val || 0);
-        saveAll(); renderDailyTables();
+        rec.sales[branch][key] = Number(String(val || '0').replace(/,/g, '')) || 0;
+        saveAll(); render();
       };
       window.updateCancel = (branch, key, val) => {
         if (dailyMode === 'range') return;
         const rec = ensureDay(selectedDate);
-        rec.cancel[branch][key] = Number(val || 0);
-        saveAll(); renderDailyTables();
+        rec.cancel[branch][key] = Number(String(val || '0').replace(/,/g, '')) || 0;
+        saveAll(); render();
       };
       window.updateCc = (key, val) => {
         if (dailyMode === 'range') return;
         const rec = ensureDay(selectedDate);
         if (key === 'answered' || key === 'lost') {
-          rec.cc[key] = Number(val || 0);
+          rec.cc[key] = Number(String(val || '0').replace(/,/g, '')) || 0;
         } else if (key === 'gos') {
           rec.cc.gos = String(val ?? '0').replace(/%/g, '').trim() || '0';
         } else {
           rec.cc[key] = val;
         }
-        saveAll(); renderDailyTables();
+        saveAll(); render();
       };
       window.updateAgent = (i, key, val) => {
         if (dailyMode === 'range') return;
         const rec = ensureDay(selectedDate);
-        rec.agents[i][key] = key === 'name' ? val : Number(val || 0);
-        saveAll(); renderDailyTables();
+        rec.agents[i][key] = key === 'name' ? val : (Number(String(val || '0').replace(/,/g, '')) || 0);
+        saveAll(); render();
       };
 
-      const renderBarRows = (entries, total) => {
+      const renderBarRows = (entries, total, barColor = 'var(--brand)') => {
         if (!entries.length || !total) return '<div style="color:var(--muted);font-size:.86rem;">لا توجد بيانات كافية.</div>';
         return entries.map(([k, v]) => {
           const pct = total ? Math.round((v / total) * 100) : 0;
           return `<div style="margin-bottom:10px;">
-            <div style="display:flex;justify-content:space-between;font-size:.86rem;"><span>${k}</span><span>${v} (${pct}%)</span></div>
-            <div style="height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--brand);"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:.86rem;"><span>${escapeHtml(k)}</span><span>${v} (${pct}%)</span></div>
+            <div style="height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${barColor};"></div></div>
           </div>`;
         }).join('');
       };
+
+      function getAgingBucket(dateStr) {
+        if (!dateStr) return 'غير محدد';
+        const d = new Date(dateStr + 'T00:00:00');
+        const now = new Date();
+        const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+        if (diffDays <= 0) return 'اليوم (أقل من 24 ساعة)';
+        if (diffDays === 1) return 'يوم واحد (24–48 ساعة)';
+        if (diffDays <= 3) return '2–3 أيام';
+        return 'أكثر من 3 أيام (متأخر)';
+      }
+
+      function renderAdvancedReportsAndExec() {
+        const activeRecord = getActiveDailyRecord();
+        const total = state.length;
+
+        let delCount = 0;
+        let opsCount = 0;
+        let otherCount = 0;
+        state.forEach(x => {
+          if (DELIVERY_ONLY_CATS.includes(x.category)) delCount++;
+          else if (OPS_QUALITY_CATS.includes(x.category)) opsCount++;
+          else otherCount++;
+        });
+        document.getElementById('deliveryGapBars').innerHTML = renderBarRows([
+          ['شكاوى دليفري وتوصيل فعلية (تأخير/مندوب/بارد/ناقص وخطأ دليفري/تعبئة)', delCount],
+          ['شكاوى تشغيل وجودة (جودة/جسم غريب/خطأ وناقص تشغيل/أسعار)', opsCount],
+          ['أخرى (عميل مدعى/غير ذلك)', otherCount]
+        ], total);
+
+        const branchStats = BRANCHES.map(b => {
+          const bComplaints = state.filter(x => x.branch === b);
+          const bDel = bComplaints.filter(x => DELIVERY_ONLY_CATS.includes(x.category)).length;
+          const bOps = bComplaints.filter(x => OPS_QUALITY_CATS.includes(x.category)).length;
+          const s = activeRecord.sales[b] || {};
+          const tc = Number(s.tc || 0);
+          const totAgg = AGGREGATORS.reduce((acc, ag) => acc + Number(s[ag] || 0), 0);
+          const totOrders = tc + totAgg;
+          const cancelNum = Number(activeRecord.cancel[b]?.num || 0);
+          const cancelVal = Number(activeRecord.cancel[b]?.val || 0);
+          const compPer1000 = totOrders ? ((bComplaints.length / totOrders) * 1000) : null;
+          const hdPct = tc ? ((bDel / tc) * 100) : null;
+          return {
+            branch: b,
+            totalComp: bComplaints.length,
+            delComp: bDel,
+            opsComp: bOps,
+            tc,
+            totOrders,
+            cancelNum,
+            cancelVal,
+            compPer1000,
+            hdPct
+          };
+        });
+
+        const gapRows = [...branchStats]
+          .filter(x => x.totalComp > 0 || x.tc > 0)
+          .sort((a, b) => (b.hdPct ?? -1) - (a.hdPct ?? -1) || b.delComp - a.delComp)
+          .slice(0, 8)
+          .map(x => `
+            <div class="rank-item">
+              <span><strong>${escapeHtml(x.branch)}</strong> <small style="color:var(--muted);">(دليفري: ${x.delComp} • تشغيل: ${x.opsComp})</small></span>
+              <span class="pill ${x.hdPct !== null && x.hdPct >= 2 ? 'danger' : ''}">${x.hdPct !== null ? x.hdPct.toFixed(1) + '% / HD' : x.delComp + ' شكوى'}</span>
+            </div>`).join('') || '<div style="color:var(--muted);font-size:.86rem;">لا توجد بيانات فروع حالياً.</div>';
+        document.getElementById('deliveryGapTableWrap').innerHTML = gapRows;
+
+        const criticalItems = state.filter(x => CRITICAL_CATS.includes(x.category));
+        const foreignObj = state.filter(x => x.category === 'جسم غريب').length;
+        const qualityCount = state.filter(x => x.category === 'جوده').length;
+        const claimedCount = state.filter(x => x.category === 'عميل مدعى').length;
+
+        document.getElementById('criticalKpis').innerHTML = `
+          <div class="kpi"><span>إجمالي البلاغات الحرجة</span><strong>${criticalItems.length}</strong><small>جسم غريب + جودة + عميل مدعى</small></div>
+          <div class="kpi"><span>جسم غريب (خطر سلامة غذاء)</span><strong style="color:var(--danger);">${foreignObj}</strong></div>
+          <div class="kpi"><span>شكاوى جودة المنتج</span><strong>${qualityCount}</strong></div>
+          <div class="kpi"><span>عميل مدعى</span><strong>${claimedCount}</strong></div>
+        `;
+
+        const hmHead = `<thead><tr><th>الفرع</th>${COMPLAINT_CATEGORIES.map(c => `<th>${escapeHtml(c)}</th>`).join('')}<th>الإجمالي</th></tr></thead>`;
+        const hmRows = BRANCHES.map(b => {
+          const bItems = state.filter(x => x.branch === b);
+          let sum = 0;
+          const cells = COMPLAINT_CATEGORIES.map(c => {
+            const cnt = bItems.filter(x => x.category === c).length;
+            sum += cnt;
+            const cls = cnt >= 3 ? 'heat-3' : cnt === 2 ? 'heat-2' : cnt === 1 ? 'heat-1' : '';
+            return `<td class="${cls}">${cnt || ''}</td>`;
+          }).join('');
+          return `<tr><td style="text-align:right;font-weight:600;">${escapeHtml(b)}</td>${cells}<td><strong>${sum || ''}</strong></td></tr>`;
+        }).join('');
+        document.getElementById('heatmapTable').innerHTML = hmHead + `<tbody>${hmRows}</tbody>`;
+
+        const phoneMap = {};
+        state.forEach(x => {
+          const p = String(x.phone || '').trim();
+          if (!p) return;
+          if (!phoneMap[p]) phoneMap[p] = { phone: p, customer: x.customer, count: 0, branches: new Set() };
+          phoneMap[p].count++;
+          phoneMap[p].branches.add(x.branch);
+        });
+        const repeats = Object.values(phoneMap).filter(x => x.count > 1).sort((a, b) => b.count - a.count);
+        document.getElementById('repeatCallersWrap').innerHTML = repeats.length
+          ? repeats.map(r => `<div class="rank-item"><span><strong>${escapeHtml(r.customer)}</strong> (${escapeHtml(r.phone)})<br><small style="color:var(--muted);">${escapeHtml(Array.from(r.branches).join('، '))}</small></span><span class="pill warn">${r.count} بلاغات</span></div>`).join('')
+          : '<div style="color:var(--muted);font-size:.86rem;">لا يوجد عملاء متكررون بأكثر من شكوى في السجلات الحالية.</div>';
+
+        const openItems = state.filter(x => x.status !== 'مغلقة');
+        const agingBuckets = {
+          'اليوم (أقل من 24 ساعة)': 0,
+          'يوم واحد (24–48 ساعة)': 0,
+          '2–3 أيام': 0,
+          'أكثر من 3 أيام (متأخر)': 0
+        };
+        openItems.forEach(x => {
+          const b = getAgingBucket(x.date);
+          if (agingBuckets[b] !== undefined) agingBuckets[b]++;
+        });
+        document.getElementById('agingWrap').innerHTML = renderBarRows(Object.entries(agingBuckets), openItems.length, 'var(--warn)');
+
+        const rankedAgents = (activeRecord.agents || [])
+          .map((a, idx) => {
+            const totalErr = Number(a.attitude || 0) + Number(a.wrong || 0) + Number(a.missing || 0) + Number(a.address || 0);
+            return { name: (a.name || '').trim() || `موظف ${idx + 1}`, ...a, totalErr };
+          })
+          .filter(a => a.totalErr > 0 || (a.name && !a.name.startsWith('موظف ')))
+          .sort((a, b) => b.totalErr - a.totalErr);
+
+        const agHead = `<thead><tr><th>الترتيب</th><th>اسم الموظف</th><th>Attitude</th><th>Wrong</th><th>Missing</th><th>Address</th><th>الإجمالي</th></tr></thead>`;
+        const agBody = rankedAgents.length
+          ? rankedAgents.map((a, i) => `
+            <tr>
+              <td><strong>#${i + 1}</strong></td>
+              <td style="text-align:right;font-weight:600;">${escapeHtml(a.name)}</td>
+              <td>${a.attitude}</td>
+              <td>${a.wrong}</td>
+              <td>${a.missing}</td>
+              <td>${a.address}</td>
+              <td><span class="pill ${a.totalErr >= 3 ? 'danger' : ''}">${a.totalErr}</span></td>
+            </tr>`).join('')
+          : `<tr><td colspan="7" style="color:var(--muted);">لم يتم تسجيل شكاوى موظفين في يومية الأوردرات الحالية.</td></tr>`;
+        document.getElementById('agentRankTable').innerHTML = agHead + `<tbody>${agBody}</tbody>`;
+
+        const totalCancelNum = branchStats.reduce((a, b) => a + b.cancelNum, 0);
+        const totalCancelVal = branchStats.reduce((a, b) => a + b.cancelVal, 0);
+        const totalOrdersAll = branchStats.reduce((a, b) => a + b.totOrders, 0);
+        const overallRate1000 = totalOrdersAll ? ((total / totalOrdersAll) * 1000).toFixed(1) : '—';
+
+        document.getElementById('execAlertKpis').innerHTML = `
+          <div class="kpi"><span>معدل الشكاوى لكل 1,000 أوردر</span><strong>${overallRate1000}</strong><small>بناءً على ${totalOrdersAll} أوردر مسجل</small></div>
+          <div class="kpi"><span>إجمالي الإلغاءات بسبب الشكاوى</span><strong>${totalCancelNum}</strong><small>عدد الطلبات الملغاة</small></div>
+          <div class="kpi"><span>قيمة خسائر الإلغاءات</span><strong style="color:var(--danger);">${totalCancelVal.toFixed(0)} ج.م</strong></div>
+          <div class="kpi"><span>بلاغات مفتوحة متأخرة</span><strong style="color:var(--warn);">${openItems.filter(x => getAgingBucket(x.date) === 'أكثر من 3 أيام (متأخر)').length}</strong></div>
+        `;
+
+        const best3 = [...branchStats]
+          .sort((a, b) => (a.compPer1000 ?? a.totalComp) - (b.compPer1000 ?? b.totalComp) || a.cancelVal - b.cancelVal)
+          .slice(0, 3);
+        document.getElementById('execBestBranches').innerHTML = best3.map((b, i) => `
+          <div class="rank-item">
+            <span><strong>#${i + 1} ${escapeHtml(b.branch)}</strong></span>
+            <span class="pill ok">${b.compPer1000 !== null ? b.compPer1000.toFixed(1) + ' / 1000 أوردر' : b.totalComp + ' شكوى'}</span>
+          </div>`).join('');
+
+        const worst3 = [...branchStats]
+          .sort((a, b) => (b.compPer1000 ?? b.totalComp) - (a.compPer1000 ?? a.totalComp) || b.cancelVal - a.cancelVal)
+          .slice(0, 3);
+        document.getElementById('execWorstBranches').innerHTML = worst3.map((b, i) => `
+          <div class="rank-item">
+            <span><strong>#${i + 1} ${escapeHtml(b.branch)}</strong> <small style="color:var(--muted);">(إلغاء: ${b.cancelVal.toFixed(0)} ج.م)</small></span>
+            <span class="pill danger">${b.compPer1000 !== null ? b.compPer1000.toFixed(1) + ' / 1000 أوردر' : b.totalComp + ' شكوى'}</span>
+          </div>`).join('');
+
+        const urgentList = [...criticalItems, ...openItems.filter(x => !CRITICAL_CATS.includes(x.category))].slice(0, 6);
+        document.getElementById('execCriticalList').innerHTML = urgentList.length
+          ? urgentList.map(x => `
+            <div class="rank-item">
+              <span><strong>${escapeHtml(x.branch)}</strong> — ${escapeHtml(x.customer)} (${escapeHtml(x.category)}): <small style="color:var(--muted);">${escapeHtml(x.notes)}</small></span>
+              <span class="pill ${CRITICAL_CATS.includes(x.category) ? 'danger' : 'warn'}">${escapeHtml(x.status)} • ${escapeHtml(x.date)}</span>
+            </div>`).join('')
+          : '<div style="color:var(--muted);font-size:.86rem;">لا توجد تنبيهات حرجة حالياً.</div>';
+      }
 
       function render() {
         const items = filteredItems();
@@ -1246,13 +1750,13 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         document.getElementById('view-live').innerHTML = items.map(x => `
           <article class="card">
             <div class="card-top">
-              <strong>${x.customer}</strong>
-              <span class="pill">${x.status}</span>
+              <strong>${escapeHtml(x.customer)}</strong>
+              <span class="pill">${escapeHtml(x.status)}</span>
             </div>
-            <div style="font-size:.84rem;color:var(--muted);">${x.phone} • <strong>${x.branch}</strong> • ${x.orderType}</div>
-            <div><strong>${x.category}:</strong> ${x.notes}</div>
-            ${x.action ? `<div style="font-size:.82rem;color:var(--muted);"><strong>الإجراء:</strong> ${x.action}</div>` : ''}
-            <div style="font-size:.8rem;color:var(--muted);">التاريخ: ${x.date} • الوقت: <strong>${x.time || '—'}</strong></div>
+            <div style="font-size:.84rem;color:var(--muted);">${escapeHtml(x.phone)} • <strong>${escapeHtml(x.branch)}</strong> • ${escapeHtml(x.orderType)}</div>
+            <div><strong>${escapeHtml(x.category)}:</strong> ${escapeHtml(x.notes)}</div>
+            ${x.action ? `<div style="font-size:.82rem;color:var(--muted);"><strong>الإجراء:</strong> ${escapeHtml(x.action)}</div>` : ''}
+            <div style="font-size:.8rem;color:var(--muted);">التاريخ: ${escapeHtml(x.date)} • الوقت: <strong>${escapeHtml(x.time || '—')}</strong></div>
             <div class="actions">
               <button class="btn wa" onclick="sendWhatsAppById(${x.id})">واتساب الفرع</button>
               <button class="btn secondary" onclick="toggleStatus(${x.id})">تغيير الحالة</button>
@@ -1264,16 +1768,16 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 
         document.getElementById('archiveBody').innerHTML = items.map(x => `
           <tr>
-            <td>${x.date}</td><td>${x.time || '—'}</td><td>${x.customer}</td><td>${x.phone}</td><td><strong>${x.branch}</strong></td>
-            <td>${x.orderType}</td><td>${x.category}</td><td>${x.status}</td>
-            <td style="text-align:right;white-space:normal;">${x.notes}</td>
+            <td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.time || '—')}</td><td>${escapeHtml(x.customer)}</td><td>${escapeHtml(x.phone)}</td><td><strong>${escapeHtml(x.branch)}</strong></td>
+            <td>${escapeHtml(x.orderType)}</td><td>${escapeHtml(x.category)}</td><td>${escapeHtml(x.status)}</td>
+            <td style="text-align:right;white-space:normal;">${escapeHtml(x.notes)}</td>
             <td><button class="btn wa" style="padding:4px 8px;font-size:.75rem;" onclick="sendWhatsAppById(${x.id})">إرسال</button></td>
           </tr>`).join('');
 
         document.getElementById('view-deleted').innerHTML = deletedState.map(x => `
           <article class="card">
-            <strong>${x.customer} (${x.branch})</strong>
-            <div>${x.notes}</div>
+            <strong>${escapeHtml(x.customer)} (${escapeHtml(x.branch)})</strong>
+            <div>${escapeHtml(x.notes)}</div>
             <div class="actions"><button class="btn ok" onclick="restoreItem(${x.id})">استرجاع</button></div>
           </article>`).join('') || '<div class="card">لا توجد شكاوى محذوفة.</div>';
 
@@ -1320,6 +1824,8 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         });
         const orderEntries = Object.entries(orderBuckets).sort((a, b) => b[1] - a[1]);
         document.getElementById('orderTypeBars').innerHTML = renderBarRows(orderEntries, total);
+
+        renderAdvancedReportsAndExec();
 
         document.getElementById('alertBanner').classList.toggle('hidden', openCount === 0);
         if (currentView === 'daily') renderDailyTables();
@@ -1386,7 +1892,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         document.getElementById('dailyTo').value = rangeTo;
         populateDropdowns();
         render();
-        checkCloudStatus();
+        window.checkCloudStatus();
       };
 
       document.getElementById('fOrderType').addEventListener('change', updateCategoryOptions);
@@ -1421,6 +1927,8 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           });
           if (currentView === 'daily') {
             try { renderDailyTables(); } catch (err) { console.error(err); }
+          } else if (currentView === 'reports' || currentView === 'exec') {
+            renderAdvancedReportsAndExec();
           }
         });
       });
@@ -1431,6 +1939,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         document.getElementById('singleDateWrap').classList.toggle('hidden', isRange);
         document.getElementById('rangeDatesWrap').classList.toggle('hidden', !isRange);
         renderDailyTables();
+        renderAdvancedReportsAndExec();
       };
       document.getElementById('modeSingle').addEventListener('change', syncDailyModeUi);
       document.getElementById('modeRange').addEventListener('change', syncDailyModeUi);
@@ -1438,14 +1947,17 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         selectedDate = e.target.value || todayStr();
         ensureDay(selectedDate);
         renderDailyTables();
+        renderAdvancedReportsAndExec();
       });
       document.getElementById('dailyFrom').addEventListener('change', (e) => {
         rangeFrom = e.target.value || todayStr();
         renderDailyTables();
+        renderAdvancedReportsAndExec();
       });
       document.getElementById('dailyTo').addEventListener('change', (e) => {
         rangeTo = e.target.value || todayStr();
         renderDailyTables();
+        renderAdvancedReportsAndExec();
       });
 
       const openNew = () => {
@@ -1463,7 +1975,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 
       document.getElementById('modalWhatsAppBtn').addEventListener('click', () => {
         const tempItem = {
-          date: todayStr(),
+          date: selectedDate || todayStr(),
           time: document.getElementById('editTime').value || nowTimeStr(),
           branch: document.getElementById('fBranch').value,
           orderType: document.getElementById('fOrderType').value,
@@ -1507,14 +2019,15 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       document.getElementById('themeToggle').addEventListener('click', () => document.body.classList.toggle('dark'));
       document.getElementById('alertBanner').addEventListener('click', (e) => e.currentTarget.classList.add('hidden'));
       ['branchFilter','phoneSearch'].forEach(id => document.getElementById(id).addEventListener('input', render));
+      document.getElementById('syncNowBtn').addEventListener('click', () => window.syncCloud('merge'));
       document.getElementById('saveDailyBtn').addEventListener('click', () => {
         ensureDay(selectedDate);
         saveAll();
-        alert(`تم حفظ يومية الأوردرات ليوم ${selectedDate} بنجاح.`);
+        alert(`تم حفظ يومية الأوردرات ليوم ${selectedDate} وجاري المزامنة مع السحابة.`);
       });
 
       document.getElementById('exportDailyCsvBtn').addEventListener('click', () => {
-        const rec = dailyMode === 'range' ? getAggregatedDaily(rangeFrom, rangeTo).record : ensureDay(selectedDate);
+        const rec = getActiveDailyRecord();
         const header = ['Store','Sales','TC','AV_Ch',...AGGREGATORS,'TOT_Agg','Cancel_Num','Cancel_Val'].join(',') + '\n';
         const rows = BRANCHES.map(b => {
           const s = rec.sales[b];
@@ -1533,8 +2046,8 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
         document.getElementById('waNumbersGrid').innerHTML = BRANCHES.map(b => `
           <div class="field" style="margin-bottom:6px;">
-            <label style="font-size:.78rem;">${b}</label>
-            <input class="wa-input" data-branch="${b}" value="${settings.waNumbers?.[b] || ''}" placeholder="01xxxxxxxxx" />
+            <label style="font-size:.78rem;">${escapeHtml(b)}</label>
+            <input class="wa-input" data-branch="${escapeHtml(b)}" value="${escapeHtml(settings.waNumbers?.[b] || '')}" placeholder="01xxxxxxxxx" />
           </div>`).join('');
         document.getElementById('settingsModal').classList.remove('hidden');
       });
@@ -1550,9 +2063,9 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         if (file) {
           const reader = new FileReader();
           reader.onload = () => {
-            const lines = reader.result.split(/\r?\n/).slice(1).filter(Boolean);
+            const lines = String(reader.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).slice(1).filter(Boolean);
             lines.forEach((line, i) => {
-              const [date, customer, phone, branch, orderType, category, status, notes] = line.split(',');
+              const [date, customer, phone, branch, orderType, category, status, notes] = parseCsvLine(line);
               if (customer && notes) {
                 const rawBranch = (branch || '').trim();
                 state.unshift({
@@ -1572,7 +2085,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
             });
             saveAll(); render();
           };
-          reader.readAsText(file);
+          reader.readAsText(file, 'utf-8');
         } else {
           saveAll(); render();
         }
@@ -1581,7 +2094,17 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
         const header = 'التاريخ,الوقت,العميل,الهاتف,الفرع,الأوردر,التصنيف,الحالة,الملاحظات\n';
-        const rows = state.map(x => [x.date,x.time||'',x.customer,x.phone,x.branch,x.orderType,x.category,x.status,`"${(x.notes||'').replace(/"/g,'""')}"`].join(',')).join('\n');
+        const rows = state.map(x => [
+          x.date,
+          x.time || '',
+          `"${String(x.customer || '').replace(/"/g, '""')}"`,
+          x.phone,
+          `"${String(x.branch || '').replace(/"/g, '""')}"`,
+          `"${String(x.orderType || '').replace(/"/g, '""')}"`,
+          `"${String(x.category || '').replace(/"/g, '""')}"`,
+          `"${String(x.status || '').replace(/"/g, '""')}"`,
+          `"${String(x.notes || '').replace(/"/g, '""')}"`
+        ].join(',')).join('\n');
         const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -1589,8 +2112,8 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         a.click();
       });
 
-      window.addEventListener('online', checkCloudStatus);
-      window.addEventListener('offline', checkCloudStatus);
+      window.addEventListener('online', () => window.syncCloud('merge'));
+      window.addEventListener('offline', () => setCloudBadge('offline', '● غير متصل بالإنترنت (محلي)', 'لا يوجد اتصال بالإنترنت'));
     </script>
   </body>
 </html>
