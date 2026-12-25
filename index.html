@@ -678,8 +678,9 @@
     </div>
 
     <script>
-      const SB_URL = 'https://hnbuczydluivjczmqasg.supabase.co';
-      const SB_KEY = 'sb_publishable_v4QfzsYvu1jkZMe77nrrtg_9r9znH1W';
+      // إعدادات السحابة الاختيارية (Supabase)
+      const SB_URL = 'https://YOUR_PROJECT.supabase.co';
+      const SB_KEY = 'YOUR_ANON_KEY';
 
       const BRANCHES = [
         'الكوربه',
@@ -732,10 +733,6 @@
       const todayStr = () => new Date().toISOString().slice(0, 10);
       const nowTimeStr = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-      function isCloudConfigured() {
-        return Boolean(SB_URL && SB_KEY && !SB_URL.includes('YOUR_PROJECT') && !SB_KEY.includes('YOUR_ANON_KEY'));
-      }
-
       function setCloudBadge(mode, text) {
         const badge = document.getElementById('cloudStatusBadge');
         if (!badge) return;
@@ -743,38 +740,23 @@
         badge.textContent = text;
       }
 
-      async function sbFetch(path, options = {}) {
-        const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
-          ...options,
-          headers: {
-            apikey: SB_KEY,
-            Authorization: `Bearer ${SB_KEY}`,
-            'Content-Type': 'application/json',
-            Prefer: 'return=representation',
-            ...(options.headers || {})
-          }
-        });
-        if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
-        return res.status === 204 ? null : res.json();
-      }
-
       async function checkCloudStatus() {
         if (!navigator.onLine) {
           setCloudBadge('offline', '● غير متصل بالإنترنت');
-          return false;
+          return;
         }
-        if (!isCloudConfigured()) {
+        if (SB_URL.includes('YOUR_PROJECT') || SB_KEY.includes('YOUR_ANON_KEY')) {
           setCloudBadge('local', '● محلي فقط (GitHub Pages بدون قاعدة بيانات)');
-          return false;
+          return;
         }
         try {
-          await sbFetch('complaints?select=id&limit=1');
+          const res = await fetch(`${SB_URL}/rest/v1/complaints?select=id&limit=1`, {
+            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           setCloudBadge('online', '● متصل بالسحابة (Supabase)');
-          return true;
-        } catch (err) {
-          console.error('Cloud check failed:', err);
+        } catch {
           setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
-          return false;
         }
       }
 
@@ -942,91 +924,6 @@
           console.error('Storage error:', err);
         }
       };
-
-      async function pushComplaintToCloud(item) {
-        if (!isCloudConfigured() || !navigator.onLine) return;
-        try {
-          await sbFetch('complaints?on_conflict=id', {
-            method: 'POST',
-            headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-            body: JSON.stringify([{
-              id: item.id,
-              date: item.date,
-              time: item.time || '',
-              branch: item.branch,
-              order_type: item.orderType,
-              customer: item.customer,
-              phone: item.phone,
-              category: item.category,
-              status: item.status,
-              action: item.action || '',
-              notes: item.notes,
-              branch_reply: item.branchReply || '',
-              accepted_at: item.acceptedAt || null
-            }])
-          });
-          setCloudBadge('online', '● متصل بالسحابة (Supabase)');
-        } catch (err) {
-          console.error('Cloud push error:', err);
-          setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
-        }
-      }
-
-      async function deleteComplaintFromCloud(id) {
-        if (!isCloudConfigured() || !navigator.onLine) return;
-        try {
-          await sbFetch(`complaints?id=eq.${id}`, { method: 'DELETE' });
-        } catch (err) {
-          console.error('Cloud delete error:', err);
-        }
-      }
-
-      async function syncComplaintsFromCloud() {
-        if (!isCloudConfigured() || !navigator.onLine) return;
-        try {
-          const rows = await sbFetch('complaints?select=*&order=id.desc');
-          if (Array.isArray(rows) && rows.length) {
-            state = rows.map(r => ({
-              id: Number(r.id),
-              date: r.date,
-              time: r.time || '',
-              branch: r.branch,
-              orderType: r.order_type,
-              customer: r.customer,
-              phone: r.phone,
-              category: r.category,
-              status: r.status,
-              action: r.action || '',
-              notes: r.notes,
-              branchReply: r.branch_reply || '',
-              acceptedAt: r.accepted_at || null
-            }));
-            saveAll();
-            render();
-          }
-          setCloudBadge('online', '● متصل بالسحابة (Supabase)');
-        } catch (err) {
-          console.error('Cloud sync error:', err);
-          setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
-        }
-      }
-
-      async function pushDailyReportToCloud(dateKey, record) {
-        if (!isCloudConfigured() || !navigator.onLine) return;
-        try {
-          await sbFetch('daily_reports?on_conflict=report_date', {
-            method: 'POST',
-            headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-            body: JSON.stringify([{
-              report_date: dateKey,
-              payload: normalizeDayRecord(record),
-              updated_at: new Date().toISOString()
-            }])
-          });
-        } catch (err) {
-          console.error('Daily sync error:', err);
-        }
-      }
 
       const populateDropdowns = () => {
         const countLabel = document.getElementById('branchCountLabel');
@@ -1433,9 +1330,7 @@
         const item = state.find(x => x.id === id);
         if (!item) return;
         item.status = order[(order.indexOf(item.status) + 1) % order.length];
-        saveAll();
-        pushComplaintToCloud(item);
-        render();
+        saveAll(); render();
       };
 
       window.editItem = (id) => {
@@ -1458,23 +1353,17 @@
       window.deleteItem = (id) => {
         const idx = state.findIndex(x => x.id === id);
         if (idx === -1) return;
-        const removed = state[idx];
-        deletedState.unshift(removed);
+        deletedState.unshift(state[idx]);
         state.splice(idx, 1);
-        saveAll();
-        deleteComplaintFromCloud(id);
-        render();
+        saveAll(); render();
       };
 
       window.restoreItem = (id) => {
         const idx = deletedState.findIndex(x => x.id === id);
         if (idx === -1) return;
-        const restored = deletedState[idx];
-        state.unshift(restored);
+        state.unshift(deletedState[idx]);
         deletedState.splice(idx, 1);
-        saveAll();
-        pushComplaintToCloud(restored);
-        render();
+        saveAll(); render();
       };
 
       window.arabiataForceLogin = function(e) {
@@ -1497,9 +1386,7 @@
         document.getElementById('dailyTo').value = rangeTo;
         populateDropdowns();
         render();
-        checkCloudStatus().then(ok => {
-          if (ok) syncComplaintsFromCloud();
-        });
+        checkCloudStatus();
       };
 
       document.getElementById('fOrderType').addEventListener('change', updateCategoryOptions);
@@ -1594,7 +1481,6 @@
         e.preventDefault();
         const editId = Number(document.getElementById('editId').value || 0);
         const existingTime = document.getElementById('editTime').value;
-        const existingItem = editId ? state.find(x => x.id === editId) : null;
         const payload = {
           id: editId || Date.now(),
           date: selectedDate || todayStr(),
@@ -1606,9 +1492,7 @@
           category: document.getElementById('fCategory').value,
           status: document.getElementById('fStatus').value,
           action: document.getElementById('fAction').value.trim(),
-          notes: document.getElementById('fNotes').value.trim(),
-          branchReply: existingItem?.branchReply || '',
-          acceptedAt: existingItem?.acceptedAt || null
+          notes: document.getElementById('fNotes').value.trim()
         };
         if (editId) {
           state = state.map(x => x.id === editId ? payload : x);
@@ -1616,7 +1500,6 @@
           state.unshift(payload);
         }
         saveAll();
-        pushComplaintToCloud(payload);
         document.getElementById('complaintModal').classList.add('hidden');
         render();
       });
@@ -1625,9 +1508,8 @@
       document.getElementById('alertBanner').addEventListener('click', (e) => e.currentTarget.classList.add('hidden'));
       ['branchFilter','phoneSearch'].forEach(id => document.getElementById(id).addEventListener('input', render));
       document.getElementById('saveDailyBtn').addEventListener('click', () => {
-        const rec = ensureDay(selectedDate);
+        ensureDay(selectedDate);
         saveAll();
-        pushDailyReportToCloud(selectedDate, rec);
         alert(`تم حفظ يومية الأوردرات ليوم ${selectedDate} بنجاح.`);
       });
 
@@ -1673,7 +1555,7 @@
               const [date, customer, phone, branch, orderType, category, status, notes] = line.split(',');
               if (customer && notes) {
                 const rawBranch = (branch || '').trim();
-                const item = {
+                state.unshift({
                   id: Date.now() + i,
                   date: (date || todayStr()).trim(),
                   time: nowTimeStr(),
@@ -1685,9 +1567,7 @@
                   status: (status || 'جديد').trim(),
                   action: '',
                   notes: notes.trim()
-                };
-                state.unshift(item);
-                pushComplaintToCloud(item);
+                });
               }
             });
             saveAll(); render();
