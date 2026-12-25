@@ -4,17 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>أرابياتا — arabiata | نظام الشكاوى ويومية الأوردرات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Tajawal:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        --brand: #991b1b;
-        --brand-dark: #6b0f0f;
-        --brand-soft: #fef2f2;
-        --bg: #f4f5f7;
+        --brand: #b91c1c;
+        --brand-dark: #7f1d1d;
+        --brand-soft: #fee2e2;
+        --bg: #fff5f5;
         --surface: #ffffff;
-        --surface-2: #f9fafb;
-        --text: #111827;
-        --muted: #6b7280;
-        --border: #e5e7eb;
+        --surface-2: #fffafa;
+        --text: #1f1416;
+        --muted: #7f5d63;
+        --border: #fecdd3;
         --ok: #15803d;
         --ok-soft: #dcfce7;
         --wa: #16a34a;
@@ -22,28 +28,30 @@
         --warn-soft: #fef3c7;
         --danger: #b91c1c;
         --danger-soft: #fee2e2;
+        --font-app: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       }
 
       body.dark {
-        --bg: #0f1115;
-        --surface: #181b22;
-        --surface-2: #20242d;
-        --text: #f3f4f6;
-        --muted: #9ca3af;
-        --border: #2d3340;
-        --brand-soft: rgba(153, 27, 27, 0.22);
-        --ok-soft: rgba(21, 128, 61, 0.2);
-        --warn-soft: rgba(180, 83, 9, 0.22);
-        --danger-soft: rgba(185, 28, 28, 0.22);
+        --bg: #160c0e;
+        --surface: #221216;
+        --surface-2: #2c181d;
+        --text: #fdf2f4;
+        --muted: #cfa9b0;
+        --border: #4a232b;
+        --brand-soft: rgba(185, 28, 28, 0.26);
+        --ok-soft: rgba(21, 128, 61, 0.22);
+        --warn-soft: rgba(180, 83, 9, 0.24);
+        --danger-soft: rgba(185, 28, 28, 0.28);
       }
 
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+        font-family: var(--font-app);
         background: var(--bg);
         color: var(--text);
       }
+      button, input, select, textarea { font-family: inherit; }
       .hidden { display: none !important; }
 
       /* إزالة أسهم الأرقام */
@@ -57,8 +65,8 @@
         appearance: textfield;
       }
 
-      /* شارة حالة السحابة */
-      .cloud-badge {
+      /* شارة التخزين المحلي */
+      .local-badge {
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -66,22 +74,35 @@
         border-radius: 999px;
         font-size: .78rem;
         font-weight: 700;
-        border: 1px solid transparent;
+        background: #ffe4e6;
+        color: #9f1239;
+        border: 1px solid #fda4af;
       }
-      .cloud-badge.local {
-        background: #fef3c7;
-        color: #92400e;
-        border-color: #fcd34d;
+
+      /* لوجو أرابياتا المعتمد */
+      .arabiata-logo-mark {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        margin: 0 auto 10px;
+        border-radius: 20px;
+        background: #9f1218;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        box-shadow: 0 10px 24px rgba(159, 18, 24, 0.22);
       }
-      .cloud-badge.online {
-        background: #dcfce7;
-        color: #166534;
-        border-color: #86efac;
+      .arabiata-logo-mark svg {
+        width: 100%;
+        height: 100%;
+        display: block;
       }
-      .cloud-badge.offline {
-        background: #fee2e2;
-        color: #991b1b;
-        border-color: #fca5a5;
+      .arabiata-logo-mark img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
 
       /* شاشة تسجيل الدخول واللوجو */
@@ -90,44 +111,34 @@
         display: grid;
         place-items: center;
         padding: 20px;
-        background: linear-gradient(135deg, #450a0a, #7f1d1d 55%, #450a0a);
+        background: linear-gradient(135deg, #ffe4e6, #fff5f5 55%, #fecdd3);
       }
       .login-card {
         width: 100%;
         max-width: 410px;
         background: #ffffff;
-        color: #111827;
+        color: #1f1416;
+        border: 1px solid #fecdd3;
         border-radius: 22px;
-        padding: 34px 28px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        padding: 32px 28px;
+        box-shadow: 0 20px 50px rgba(153, 27, 27, 0.14);
         text-align: center;
       }
-      .logo-ring {
-        width: 78px;
-        height: 78px;
-        margin: 0 auto 14px;
-        border-radius: 50%;
-        border: 2.5px solid var(--brand);
-        display: grid;
-        place-items: center;
-        padding: 5px;
+      .login-brand-en {
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: #9f1218;
+        letter-spacing: .3px;
       }
-      .logo-circle {
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        background: var(--brand);
-        color: #fff;
-        display: grid;
-        place-items: center;
-        font-size: 2.15rem;
+      .login-brand-ar {
         font-weight: 900;
-        line-height: 1;
-        padding-bottom: 4px;
+        font-size: 1.35rem;
+        color: #1f1416;
+        margin-top: 2px;
       }
       .field { text-align: right; margin-bottom: 14px; }
       .field label { display: block; font-size: .84rem; margin-bottom: 6px; color: var(--muted); }
-      .login-card .field label { color: #4b5563; }
+      .login-card .field label { color: #6b4c52; }
       .field input, .field select, .field textarea {
         width: 100%;
         padding: 10px 12px;
@@ -138,15 +149,15 @@
         font-size: .92rem;
       }
       .login-card .field input {
-        background: #f9fafb;
-        color: #111827;
-        border-color: #d1d5db;
+        background: #fffafa;
+        color: #1f1416;
+        border-color: #fecdd3;
       }
 
       /* التخطيط الرئيسي */
       .layout {
         display: grid;
-        grid-template-columns: 250px 1fr;
+        grid-template-columns: 255px 1fr;
         min-height: 100vh;
       }
       .sidebar {
@@ -159,26 +170,34 @@
       }
       .brand-box {
         display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: 10px;
-        padding-bottom: 14px;
+        text-align: center;
+        gap: 4px;
+        padding: 12px 10px 16px;
         border-bottom: 1px solid var(--border);
         margin-bottom: 6px;
+        background: var(--surface-2);
+        border-radius: 16px;
       }
-      .brand-badge {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        background: var(--brand);
-        color: #fff;
-        border: 2px solid var(--brand);
-        outline: 2px solid #fff;
-        outline-offset: -4px;
-        display: grid;
-        place-items: center;
+      .brand-box .arabiata-logo-mark {
+        width: 74px;
+        height: 74px;
+        margin: 0 auto 4px;
+      }
+      .brand-title-ar {
+        font-size: 1.12rem;
         font-weight: 900;
-        font-size: 1.35rem;
+        color: var(--brand-dark);
+        line-height: 1.2;
       }
+      body.dark .brand-title-ar { color: #fecdd3; }
+      .brand-subtitle-en {
+        font-size: .78rem;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
       .nav-btn {
         width: 100%;
         text-align: right;
@@ -190,7 +209,7 @@
         cursor: pointer;
         font-size: .92rem;
       }
-      .nav-btn:hover { background: var(--surface-2); }
+      .nav-btn:hover { background: var(--brand-soft); }
       .nav-btn.active { background: var(--brand); color: #fff; font-weight: 600; }
 
       .main { padding: 18px; padding-bottom: 100px; overflow-x: hidden; }
@@ -419,7 +438,7 @@
         border: 0;
         font-size: 1.8rem;
         cursor: pointer;
-        box-shadow: 0 12px 24px rgba(0,0,0,.28);
+        box-shadow: 0 12px 24px rgba(153, 27, 27, .28);
         z-index: 35;
       }
 
@@ -440,7 +459,7 @@
       .modal-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0,0,0,.55);
+        background: rgba(31, 20, 22, .52);
         display: grid;
         place-items: center;
         padding: 16px;
@@ -468,14 +487,33 @@
     </style>
   </head>
   <body>
-    <!-- شاشة تسجيل الدخول -->
+    <!-- قالب SVG للوجو أرابياتا -->
+    <template id="arabiataLogoTemplate">
+      <div class="arabiata-logo-mark">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" rx="26" fill="#9f1218" />
+          <circle cx="60" cy="60" r="39" fill="#ffffff" />
+          <text
+            x="60"
+            y="83"
+            text-anchor="middle"
+            font-family="system-ui, -apple-system, 'Segoe UI', sans-serif"
+            font-size="68"
+            font-weight="900"
+            fill="#9f1218"
+          >a</text>
+        </svg>
+        <img src="اراااااااااابياتا.jpg" alt="أرابياتا" onerror="this.remove()" />
+      </div>
+    </template>
+
+    <!-- شاشة تسجيل الدخول واللوجو -->
     <section id="loginScreen" class="login-wrap">
       <form class="login-card" id="loginForm">
-        <div class="logo-ring">
-          <div class="logo-circle">a</div>
-        </div>
-        <h2 style="margin:0 0 6px;font-size:1.45rem;">أرابياتا — arabiata</h2>
-        <p style="margin:0 0 22px;color:#6b7280;font-size:.9rem;">تسجيل الدخول لنظام الشكاوى ويومية الأوردرات</p>
+        <div id="loginLogoHost"></div>
+        <div class="login-brand-en">arabiata</div>
+        <div class="login-brand-ar">أرابياتا</div>
+        <p style="margin:6px 0 20px;color:#6b4c52;font-size:.9rem;">تسجيل الدخول لنظام الشكاوى ويومية الأوردرات</p>
         <div class="field">
           <label>البريد الإلكتروني</label>
           <input type="email" id="loginEmail" value="admin@arabiata.local" required />
@@ -492,19 +530,18 @@
     <div id="appShell" class="layout hidden">
       <aside class="sidebar">
         <div class="brand-box">
-          <div class="brand-badge">a</div>
-          <div>
-            <strong>أرابياتا — arabiata</strong>
-            <div id="branchCountLabel" style="font-size:.76rem;color:var(--muted);">المدير العام • 16 فرع</div>
-          </div>
+          <div id="sidebarLogoHost"></div>
+          <div class="brand-title-ar">أرابياتا</div>
+          <div class="brand-subtitle-en">arabiata</div>
+          <div id="branchCountLabel" style="font-size:.76rem;color:var(--muted);">المدير العام • 16 فرع</div>
         </div>
 
         <button class="btn secondary" id="themeToggle">الوضع الليلي</button>
-        <button class="btn secondary" id="openSettingsBtn">الإعدادات / واتساب الفروع</button>
+        <button class="btn secondary" id="openSettingsBtn">الإعدادات / الخط والواتساب</button>
 
         <button class="nav-btn active" data-view="live">البث المباشر</button>
         <button class="nav-btn" data-view="daily">يومية الأوردرات</button>
-        <button class="nav-btn" data-view="archive">أرشيف السحابة</button>
+        <button class="nav-btn" data-view="archive">الأرشيف المحلي</button>
         <button class="nav-btn" data-view="deleted">الشكاوى المحذوفة</button>
         <button class="nav-btn" data-view="reports">تقارير الكفاءة</button>
         <button class="nav-btn" data-view="exec">الإدارة العليا</button>
@@ -518,12 +555,11 @@
         <div class="topbar">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
             <strong id="pageTitle">البث الحي للبلاغات</strong>
-            <span id="cloudStatusBadge" class="cloud-badge local" title="حالة الاتصال بالسحابة">● جاري الفحص...</span>
+            <span id="storageStatusBadge" class="local-badge" title="البيانات محفوظة محلياً وجاهزة لربط قاعدة بيانات جديدة">● تخزين محلي فقط</span>
             <select id="branchFilter" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);"></select>
             <input id="phoneSearch" placeholder="ابحث برقم الهاتف..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn secondary" id="syncNowBtn">مزامنة السحابة</button>
             <button class="btn secondary" id="exportCsvBtn">تصدير CSV</button>
             <button class="btn" id="openNewModalBtn">+ بلاغ جديد</button>
           </div>
@@ -601,7 +637,7 @@
           </div>
         </section>
 
-        <!-- 3. أرشيف السحابة -->
+        <!-- 3. الأرشيف المحلي -->
         <section id="view-archive" class="hidden">
           <div class="table-wrap">
             <table>
@@ -796,12 +832,24 @@
     <div class="modal-backdrop hidden" id="settingsModal">
       <div class="modal">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 style="margin:0;">الإعدادات / أرقام واتساب الفروع / CSV</h3>
+          <h3 style="margin:0;">الإعدادات / شكل الكتابة / أرقام واتساب الفروع / CSV</h3>
           <button type="button" class="btn secondary" id="closeSettingsBtn">✕</button>
         </div>
-        <div class="field">
-          <label>رفع ملف CSV (التاريخ,العميل,الهاتف,الفرع,الأوردر,التصنيف,الحالة,الملاحظات)</label>
-          <input type="file" id="csvFileInput" accept=".csv" />
+        <div class="grid-2">
+          <div class="field">
+            <label>شكل الكتابة (نوع الخط)</label>
+            <select id="fontStyleSelect">
+              <option value="system">افتراضي النظام (سريع وواضح)</option>
+              <option value="cairo">Cairo — عصري واضح</option>
+              <option value="tajawal">Tajawal — ناعم ومتوازن</option>
+              <option value="almarai">Almarai — رسمي عريض</option>
+              <option value="ibm">IBM Plex Sans Arabic — تقني منظم</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>رفع ملف CSV (التاريخ,العميل,الهاتف,الفرع,الأوردر,التصنيف,الحالة,الملاحظات)</label>
+            <input type="file" id="csvFileInput" accept=".csv" />
+          </div>
         </div>
         <h4 style="margin:14px 0 8px;">أرقام واتساب الفروع (لإرسال الشكاوى مباشرة للفرع)</h4>
         <div class="grid-3" id="waNumbersGrid"></div>
@@ -812,15 +860,7 @@
       </div>
     </div>
 
-    <script type="module">
-      import { ConvexClient } from "https://esm.sh/convex@1.17.4/browser";
-
-      // ضع رابط مشروعك من Convex هنا (شكله: https://xxxx.convex.cloud)
-      const CONVEX_URL = "https://striped-lion-916.eu-west-1.convex.cloud";
-      const convexClient = CONVEX_URL.includes("YOUR_DEPLOYMENT")
-        ? null
-        : new ConvexClient(CONVEX_URL);
-
+    <script>
       const BRANCHES = [
         'الكوربه',
         'روكسى',
@@ -858,6 +898,14 @@
         'غير ذلك'
       ];
 
+      const FONT_STACKS = {
+        system: 'system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif',
+        cairo: '"Cairo", system-ui, sans-serif',
+        tajawal: '"Tajawal", system-ui, sans-serif',
+        almarai: '"Almarai", system-ui, sans-serif',
+        ibm: '"IBM Plex Sans Arabic", system-ui, sans-serif'
+      };
+
       const DELIVERY_ONLY_CATS = ['تأخير', 'سوء تعبئه', 'خطأ دليفرى', 'ناقص دليفرى', 'بارد', 'مندوب'];
       const OPS_QUALITY_CATS = ['جوده', 'جسم غريب', 'خطأ تشغيل', 'ناقص تشغيل', 'اسعار'];
       const CRITICAL_CATS = ['جسم غريب', 'جوده', 'عميل مدعى'];
@@ -872,7 +920,6 @@
       const DAILY_BY_DATE_KEY = 'arabiata_daily_by_date_v1';
       const LEGACY_DAILY_KEY = 'arabiata_daily_v2';
 
-      // دالة تعقيم النصوص لمنع ثغرات XSS
       const escapeHtml = (val) => String(val ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -880,7 +927,6 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 
-      // تاريخ اليوم بالتوقيت المحلي بدلاً من UTC
       const todayStr = () => {
         const d = new Date();
         const y = d.getFullYear();
@@ -891,7 +937,18 @@
 
       const nowTimeStr = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-      // تحليل سطر CSV مع دعم الفواصل داخل علامات التنصيص
+      function mountLogos() {
+        const tpl = document.getElementById('arabiataLogoTemplate');
+        if (!tpl) return;
+        ['loginLogoHost', 'sidebarLogoHost'].forEach(id => {
+          const host = document.getElementById(id);
+          if (host) {
+            host.innerHTML = '';
+            host.appendChild(tpl.content.cloneNode(true));
+          }
+        });
+      }
+
       function parseCsvLine(line) {
         const result = [];
         let current = '';
@@ -920,199 +977,6 @@
         const n = Number(v || 0);
         return n ? String(n) : '';
       };
-
-      function setCloudBadge(mode, text, title = '') {
-        const badge = document.getElementById('cloudStatusBadge');
-        if (!badge) return;
-        badge.className = `cloud-badge ${mode}`;
-        badge.textContent = text;
-        if (title) badge.title = title;
-      }
-
-      let unsubscribeComplaints = null;
-      let unsubscribeDaily = null;
-      let unsubscribeSettings = null;
-      let isSyncing = false;
-      let pendingCloudPush = false;
-
-      function encodeDayRecordForConvex(rec) {
-        const salesByIdx = {};
-        const cancelByIdx = {};
-        BRANCHES.forEach((b, idx) => {
-          salesByIdx[`b_${idx}`] = rec.sales?.[b] || {};
-          cancelByIdx[`b_${idx}`] = rec.cancel?.[b] || { num: 0, val: 0 };
-        });
-        return {
-          salesByIdx,
-          cancelByIdx,
-          cc: rec.cc || { answered: 0, lost: 0, aht: '', gos: '0' },
-          agents: rec.agents || []
-        };
-      }
-
-      function decodeDayRecordFromConvex(raw) {
-        if (!raw || typeof raw !== 'object') return createEmptyDayRecord();
-        if (raw.salesByIdx || raw.cancelByIdx) {
-          const sales = {};
-          const cancel = {};
-          BRANCHES.forEach((b, idx) => {
-            sales[b] = raw.salesByIdx?.[`b_${idx}`] || {};
-            cancel[b] = raw.cancelByIdx?.[`b_${idx}`] || { num: 0, val: 0 };
-          });
-          return normalizeDayRecord({
-            sales,
-            cancel,
-            cc: raw.cc,
-            agents: raw.agents
-          });
-        }
-        return normalizeDayRecord(raw);
-      }
-
-      function complaintToConvexRow(item, isDeleted = false) {
-        return {
-          legacyId: Number(item.id),
-          date: item.date || todayStr(),
-          time: item.time || '',
-          branch: item.branch || BRANCHES[0],
-          orderType: item.orderType || 'HD',
-          customer: item.customer || '',
-          phone: item.phone || '',
-          category: item.category || 'غير ذلك',
-          status: item.status || 'جديد',
-          action: item.action || '',
-          notes: item.notes || '',
-          isDeleted: Boolean(isDeleted),
-          updatedAt: Date.now()
-        };
-      }
-
-      function convexRowToComplaint(row) {
-        return {
-          id: Number(row.legacyId),
-          date: row.date || todayStr(),
-          time: row.time || '',
-          branch: row.branch || BRANCHES[0],
-          orderType: row.orderType || 'HD',
-          customer: row.customer || '',
-          phone: row.phone || '',
-          category: row.category || 'غير ذلك',
-          status: row.status || 'جديد',
-          action: row.action || '',
-          notes: row.notes || ''
-        };
-      }
-
-      async function pushAllToConvex() {
-        if (!navigator.onLine || !convexClient) return;
-
-        const complaintRows = [
-          ...state.map(x => complaintToConvexRow(x, false)),
-          ...deletedState.map(x => complaintToConvexRow(x, true))
-        ];
-        if (complaintRows.length) {
-          await convexClient.mutation('complaints:upsertBatch', { rows: complaintRows });
-        }
-
-        const dailyRows = Object.entries(dailyByDate || {}).map(([dateKey, payload]) => ({
-          dateKey,
-          payload: encodeDayRecordForConvex(normalizeDayRecord(payload)),
-          updatedAt: Date.now()
-        }));
-        if (dailyRows.length) {
-          await convexClient.mutation('dailyRecords:upsertBatch', { rows: dailyRows });
-        }
-
-        const waByIdx = {};
-        BRANCHES.forEach((b, idx) => {
-          waByIdx[`b_${idx}`] = String(settings.waNumbers?.[b] || '');
-        });
-        await convexClient.mutation('settings:upsertDefault', {
-          waNumbers: waByIdx,
-          updatedAt: Date.now()
-        });
-      }
-
-      function startConvexSubscriptions() {
-        if (!convexClient || unsubscribeComplaints) return;
-
-        unsubscribeComplaints = convexClient.onUpdate('complaints:listAll', {}, (rows) => {
-          if (!Array.isArray(rows)) return;
-          const activeRemote = rows.filter(r => !r.isDeleted).map(convexRowToComplaint);
-          const deletedRemote = rows.filter(r => r.isDeleted).map(convexRowToComplaint);
-
-          state = activeRemote.sort((a, b) => Number(b.id) - Number(a.id));
-          deletedState = deletedRemote.sort((a, b) => Number(b.id) - Number(a.id));
-
-          saveLocalOnly();
-          setCloudBadge('online', '● متصل ومتزامن (Convex)', 'بث لحظي نشط');
-          render();
-        });
-
-        unsubscribeDaily = convexClient.onUpdate('dailyRecords:listAll', {}, (rows) => {
-          if (!Array.isArray(rows)) return;
-          const nextDaily = {};
-          rows.forEach(row => {
-            if (row?.dateKey && row?.payload) {
-              nextDaily[row.dateKey] = decodeDayRecordFromConvex(row.payload);
-            }
-          });
-          if (Object.keys(nextDaily).length) {
-            dailyByDate = nextDaily;
-          }
-          saveLocalOnly();
-          if (currentView === 'daily') renderDailyTables();
-        });
-
-        unsubscribeSettings = convexClient.onUpdate('settings:getDefault', {}, (doc) => {
-          if (doc?.waNumbers && typeof doc.waNumbers === 'object') {
-            const nextWa = { ...(settings.waNumbers || {}) };
-            BRANCHES.forEach((b, idx) => {
-              const k = `b_${idx}`;
-              if (k in doc.waNumbers) nextWa[b] = String(doc.waNumbers[k] || '');
-              else if (b in doc.waNumbers) nextWa[b] = String(doc.waNumbers[b] || '');
-            });
-            settings.waNumbers = nextWa;
-            saveLocalOnly();
-          }
-        });
-      }
-
-      window.syncCloud = async function syncCloud(mode = 'merge') {
-        if (!navigator.onLine) {
-          setCloudBadge('offline', '● غير متصل بالإنترنت (محلي)', 'لا يوجد اتصال بالإنترنت');
-          return;
-        }
-        if (!convexClient) {
-          setCloudBadge('local', '● محلي فقط (أضف CONVEX_URL)', 'افتح الملف وضع رابط مشروع Convex');
-          return;
-        }
-        if (isSyncing) {
-          pendingCloudPush = true;
-          return;
-        }
-        isSyncing = true;
-        setCloudBadge('local', '● جاري المزامنة...', 'جاري الاتصال بـ Convex');
-        try {
-          startConvexSubscriptions();
-          if (mode === 'push' || mode === 'merge') {
-            await pushAllToConvex();
-          }
-          setCloudBadge('online', '● متصل ومتزامن (Convex)', 'تمت المزامنة بنجاح');
-          render();
-        } catch (err) {
-          console.error('Convex sync error:', err);
-          setCloudBadge('offline', '● تعذرت المزامنة (Convex)', String(err?.message || err));
-        } finally {
-          isSyncing = false;
-          if (pendingCloudPush) {
-            pendingCloudPush = false;
-            window.syncCloud('push');
-          }
-        }
-      };
-
-      window.checkCloudStatus = () => window.syncCloud('merge');
 
       function safeParse(key, fallback) {
         try {
@@ -1203,9 +1067,10 @@
       let deletedState = safeParse(DELETED_KEY, []);
       if (!Array.isArray(deletedState)) deletedState = [];
 
-      let settings = safeParse(SETTINGS_KEY, { waNumbers: {} });
-      if (!settings || typeof settings !== 'object') settings = { waNumbers: {} };
+      let settings = safeParse(SETTINGS_KEY, { waNumbers: {}, fontStyle: 'system' });
+      if (!settings || typeof settings !== 'object') settings = { waNumbers: {}, fontStyle: 'system' };
       if (!settings.waNumbers) settings.waNumbers = {};
+      if (!settings.fontStyle) settings.fontStyle = 'system';
 
       let dailyByDate = safeParse(DAILY_BY_DATE_KEY, null);
       if (!dailyByDate || typeof dailyByDate !== 'object') {
@@ -1219,6 +1084,15 @@
       let selectedDate = todayStr();
       let rangeFrom = todayStr();
       let rangeTo = todayStr();
+
+      function applyFontStyle(fontKey) {
+        const key = FONT_STACKS[fontKey] ? fontKey : 'system';
+        settings.fontStyle = key;
+        document.documentElement.style.setProperty('--font-app', FONT_STACKS[key]);
+        document.body.style.fontFamily = FONT_STACKS[key];
+        const sel = document.getElementById('fontStyleSelect');
+        if (sel) sel.value = key;
+      }
 
       function ensureDay(dateKey) {
         if (!dailyByDate[dateKey]) {
@@ -1275,7 +1149,7 @@
         ? getAggregatedDaily(rangeFrom, rangeTo).record
         : ensureDay(selectedDate);
 
-      function saveLocalOnly() {
+      function saveAll() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           localStorage.setItem(DELETED_KEY, JSON.stringify(deletedState));
@@ -1285,11 +1159,6 @@
           console.error('Storage error:', err);
         }
       }
-
-      const saveAll = () => {
-        saveLocalOnly();
-        window.syncCloud('push');
-      };
 
       const populateDropdowns = () => {
         const countLabel = document.getElementById('branchCountLabel');
@@ -1934,9 +1803,9 @@
         document.getElementById('dailyDate').value = selectedDate;
         document.getElementById('dailyFrom').value = rangeFrom;
         document.getElementById('dailyTo').value = rangeTo;
+        applyFontStyle(settings.fontStyle);
         populateDropdowns();
         render();
-        window.checkCloudStatus();
       };
 
       document.getElementById('fOrderType').addEventListener('change', updateCategoryOptions);
@@ -1960,7 +1829,7 @@
           const titles = {
             live: 'البث الحي للبلاغات',
             daily: 'يومية الأوردرات — Call Center Daily Summary',
-            archive: 'أرشيف السحابة',
+            archive: 'الأرشيف المحلي',
             deleted: 'الشكاوى المحذوفة',
             reports: 'تقارير الكفاءة',
             exec: 'الإدارة العليا'
@@ -2063,11 +1932,10 @@
       document.getElementById('themeToggle').addEventListener('click', () => document.body.classList.toggle('dark'));
       document.getElementById('alertBanner').addEventListener('click', (e) => e.currentTarget.classList.add('hidden'));
       ['branchFilter','phoneSearch'].forEach(id => document.getElementById(id).addEventListener('input', render));
-      document.getElementById('syncNowBtn').addEventListener('click', () => window.syncCloud('merge'));
       document.getElementById('saveDailyBtn').addEventListener('click', () => {
         ensureDay(selectedDate);
         saveAll();
-        alert(`تم حفظ يومية الأوردرات ليوم ${selectedDate} وجاري المزامنة مع السحابة.`);
+        alert(`تم حفظ يومية الأوردرات ليوم ${selectedDate} محلياً.`);
       });
 
       document.getElementById('exportDailyCsvBtn').addEventListener('click', () => {
@@ -2088,6 +1956,7 @@
       });
 
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('fontStyleSelect').value = settings.fontStyle || 'system';
         document.getElementById('waNumbersGrid').innerHTML = BRANCHES.map(b => `
           <div class="field" style="margin-bottom:6px;">
             <label style="font-size:.78rem;">${escapeHtml(b)}</label>
@@ -2095,11 +1964,19 @@
           </div>`).join('');
         document.getElementById('settingsModal').classList.remove('hidden');
       });
+      document.getElementById('fontStyleSelect').addEventListener('change', (e) => {
+        applyFontStyle(e.target.value);
+      });
       ['closeSettingsBtn','cancelSettingsBtn'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+        document.getElementById(id).addEventListener('click', () => {
+          applyFontStyle(settings.fontStyle);
+          document.getElementById('settingsModal').classList.add('hidden');
+        });
       });
       document.getElementById('saveSettingsBtn').addEventListener('click', () => {
         if (!settings.waNumbers) settings.waNumbers = {};
+        settings.fontStyle = document.getElementById('fontStyleSelect').value || 'system';
+        applyFontStyle(settings.fontStyle);
         document.querySelectorAll('.wa-input').forEach(inp => {
           settings.waNumbers[inp.dataset.branch] = inp.value.trim();
         });
@@ -2156,8 +2033,8 @@
         a.click();
       });
 
-      window.addEventListener('online', () => window.syncCloud('merge'));
-      window.addEventListener('offline', () => setCloudBadge('offline', '● غير متصل بالإنترنت (محلي)', 'لا يوجد اتصال بالإنترنت'));
+      mountLogos();
+      applyFontStyle(settings.fontStyle);
     </script>
   </body>
 </html>
