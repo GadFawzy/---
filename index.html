@@ -935,6 +935,40 @@
       let isSyncing = false;
       let pendingCloudPush = false;
 
+      function encodeDayRecordForConvex(rec) {
+        const salesByIdx = {};
+        const cancelByIdx = {};
+        BRANCHES.forEach((b, idx) => {
+          salesByIdx[`b_${idx}`] = rec.sales?.[b] || {};
+          cancelByIdx[`b_${idx}`] = rec.cancel?.[b] || { num: 0, val: 0 };
+        });
+        return {
+          salesByIdx,
+          cancelByIdx,
+          cc: rec.cc || { answered: 0, lost: 0, aht: '', gos: '0' },
+          agents: rec.agents || []
+        };
+      }
+
+      function decodeDayRecordFromConvex(raw) {
+        if (!raw || typeof raw !== 'object') return createEmptyDayRecord();
+        if (raw.salesByIdx || raw.cancelByIdx) {
+          const sales = {};
+          const cancel = {};
+          BRANCHES.forEach((b, idx) => {
+            sales[b] = raw.salesByIdx?.[`b_${idx}`] || {};
+            cancel[b] = raw.cancelByIdx?.[`b_${idx}`] || { num: 0, val: 0 };
+          });
+          return normalizeDayRecord({
+            sales,
+            cancel,
+            cc: raw.cc,
+            agents: raw.agents
+          });
+        }
+        return normalizeDayRecord(raw);
+      }
+
       function complaintToConvexRow(item, isDeleted = false) {
         return {
           legacyId: Number(item.id),
@@ -982,15 +1016,19 @@
 
         const dailyRows = Object.entries(dailyByDate || {}).map(([dateKey, payload]) => ({
           dateKey,
-          payload: normalizeDayRecord(payload),
+          payload: encodeDayRecordForConvex(normalizeDayRecord(payload)),
           updatedAt: Date.now()
         }));
         if (dailyRows.length) {
           await convexClient.mutation('dailyRecords:upsertBatch', { rows: dailyRows });
         }
 
+        const waByIdx = {};
+        BRANCHES.forEach((b, idx) => {
+          waByIdx[`b_${idx}`] = String(settings.waNumbers?.[b] || '');
+        });
         await convexClient.mutation('settings:upsertDefault', {
-          waNumbers: settings.waNumbers || {},
+          waNumbers: waByIdx,
           updatedAt: Date.now()
         });
       }
@@ -1016,7 +1054,7 @@
           const nextDaily = {};
           rows.forEach(row => {
             if (row?.dateKey && row?.payload) {
-              nextDaily[row.dateKey] = normalizeDayRecord(row.payload);
+              nextDaily[row.dateKey] = decodeDayRecordFromConvex(row.payload);
             }
           });
           if (Object.keys(nextDaily).length) {
@@ -1027,8 +1065,14 @@
         });
 
         unsubscribeSettings = convexClient.onUpdate('settings:getDefault', {}, (doc) => {
-          if (doc?.waNumbers) {
-            settings.waNumbers = { ...(settings.waNumbers || {}), ...doc.waNumbers };
+          if (doc?.waNumbers && typeof doc.waNumbers === 'object') {
+            const nextWa = { ...(settings.waNumbers || {}) };
+            BRANCHES.forEach((b, idx) => {
+              const k = `b_${idx}`;
+              if (k in doc.waNumbers) nextWa[b] = String(doc.waNumbers[k] || '');
+              else if (b in doc.waNumbers) nextWa[b] = String(doc.waNumbers[b] || '');
+            });
+            settings.waNumbers = nextWa;
             saveLocalOnly();
           }
         });
