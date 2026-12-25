@@ -1315,10 +1315,11 @@ window.arabiataForceLogin = function(e) {
   const email = document.getElementById('loginEmail').value.trim();
   const pass = document.getElementById('loginPass').value.trim();
 
-  if (email !== 'admin@arabiata.local' || pass !== '191990') {
-    alert('Arabiata');
-    return;
-  }
+if (email.toLowerCase() !== 'admin@arabiata.local' || pass !== '191990') {
+  alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+  return;
+}
+
 
   document.getElementById('loginScreen').classList.add('hidden');
   const appEl = document.getElementById('appShell');
