@@ -9,7 +9,7 @@
         --brand: #991b1b;
         --brand-dark: #6b0f0f;
         --brand-soft: #fef2f2;
-        --bg: #f4f5f7;[
+        --bg: #f4f5f7;
         --surface: #ffffff;
         --surface-2: #f9fafb;
         --text: #111827;
@@ -678,10 +678,8 @@
     </div>
 
     <script>
-      // إعدادات السحابة الاختيارية (Supabase)
-const SB_URL = 'https://hnbuczydluivjczmqasg.supabase.co';
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuYnVjenlkbHVpdmpjem1xYXNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNTE1MzcsImV4cCI6MjExMzcyNzUzN30.9ZPP5KbCY7XRMj1856Tixsg-uqXgepOICepkvbKEbfk';
-
+      const SB_URL = 'https://hnbuczydluivjczmqasg.supabase.co';
+      const SB_KEY = 'sb_publishable_v4QfzsYvu1jkZMe77nrrtg_9r9znH1W';
 
       const BRANCHES = [
         'الكوربه',
@@ -734,6 +732,10 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       const todayStr = () => new Date().toISOString().slice(0, 10);
       const nowTimeStr = () => new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
+      function isCloudConfigured() {
+        return Boolean(SB_URL && SB_KEY && !SB_URL.includes('YOUR_PROJECT') && !SB_KEY.includes('YOUR_ANON_KEY'));
+      }
+
       function setCloudBadge(mode, text) {
         const badge = document.getElementById('cloudStatusBadge');
         if (!badge) return;
@@ -741,23 +743,38 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         badge.textContent = text;
       }
 
+      async function sbFetch(path, options = {}) {
+        const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
+          ...options,
+          headers: {
+            apikey: SB_KEY,
+            Authorization: `Bearer ${SB_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation',
+            ...(options.headers || {})
+          }
+        });
+        if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`);
+        return res.status === 204 ? null : res.json();
+      }
+
       async function checkCloudStatus() {
         if (!navigator.onLine) {
           setCloudBadge('offline', '● غير متصل بالإنترنت');
-          return;
+          return false;
         }
-        if (SB_URL.includes('YOUR_PROJECT') || SB_KEY.includes('YOUR_ANON_KEY')) {
+        if (!isCloudConfigured()) {
           setCloudBadge('local', '● محلي فقط (GitHub Pages بدون قاعدة بيانات)');
-          return;
+          return false;
         }
         try {
-          const res = await fetch(`${SB_URL}/rest/v1/complaints?select=id&limit=1`, {
-            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          await sbFetch('complaints?select=id&limit=1');
           setCloudBadge('online', '● متصل بالسحابة (Supabase)');
-        } catch {
+          return true;
+        } catch (err) {
+          console.error('Cloud check failed:', err);
           setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
+          return false;
         }
       }
 
@@ -925,6 +942,91 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           console.error('Storage error:', err);
         }
       };
+
+      async function pushComplaintToCloud(item) {
+        if (!isCloudConfigured() || !navigator.onLine) return;
+        try {
+          await sbFetch('complaints?on_conflict=id', {
+            method: 'POST',
+            headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+            body: JSON.stringify([{
+              id: item.id,
+              date: item.date,
+              time: item.time || '',
+              branch: item.branch,
+              order_type: item.orderType,
+              customer: item.customer,
+              phone: item.phone,
+              category: item.category,
+              status: item.status,
+              action: item.action || '',
+              notes: item.notes,
+              branch_reply: item.branchReply || '',
+              accepted_at: item.acceptedAt || null
+            }])
+          });
+          setCloudBadge('online', '● متصل بالسحابة (Supabase)');
+        } catch (err) {
+          console.error('Cloud push error:', err);
+          setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
+        }
+      }
+
+      async function deleteComplaintFromCloud(id) {
+        if (!isCloudConfigured() || !navigator.onLine) return;
+        try {
+          await sbFetch(`complaints?id=eq.${id}`, { method: 'DELETE' });
+        } catch (err) {
+          console.error('Cloud delete error:', err);
+        }
+      }
+
+      async function syncComplaintsFromCloud() {
+        if (!isCloudConfigured() || !navigator.onLine) return;
+        try {
+          const rows = await sbFetch('complaints?select=*&order=id.desc');
+          if (Array.isArray(rows) && rows.length) {
+            state = rows.map(r => ({
+              id: Number(r.id),
+              date: r.date,
+              time: r.time || '',
+              branch: r.branch,
+              orderType: r.order_type,
+              customer: r.customer,
+              phone: r.phone,
+              category: r.category,
+              status: r.status,
+              action: r.action || '',
+              notes: r.notes,
+              branchReply: r.branch_reply || '',
+              acceptedAt: r.accepted_at || null
+            }));
+            saveAll();
+            render();
+          }
+          setCloudBadge('online', '● متصل بالسحابة (Supabase)');
+        } catch (err) {
+          console.error('Cloud sync error:', err);
+          setCloudBadge('offline', '● انقطع الاتصال بالسحابة');
+        }
+      }
+
+      async function pushDailyReportToCloud(dateKey, record) {
+        if (!isCloudConfigured() || !navigator.onLine) return;
+        try {
+          await sbFetch('daily_reports?on_conflict=report_date', {
+            method: 'POST',
+            headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+            body: JSON.stringify([{
+              report_date: dateKey,
+              payload: normalizeDayRecord(record),
+              updated_at: new Date().toISOString()
+            }])
+          });
+        } catch (err) {
+          console.error('Daily sync error:', err);
+        }
+      }
 
       const populateDropdowns = () => {
         const countLabel = document.getElementById('branchCountLabel');
@@ -1331,7 +1433,9 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         const item = state.find(x => x.id === id);
         if (!item) return;
         item.status = order[(order.indexOf(item.status) + 1) % order.length];
-        saveAll(); render();
+        saveAll();
+        pushComplaintToCloud(item);
+        render();
       };
 
       window.editItem = (id) => {
@@ -1354,17 +1458,23 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       window.deleteItem = (id) => {
         const idx = state.findIndex(x => x.id === id);
         if (idx === -1) return;
-        deletedState.unshift(state[idx]);
+        const removed = state[idx];
+        deletedState.unshift(removed);
         state.splice(idx, 1);
-        saveAll(); render();
+        saveAll();
+        deleteComplaintFromCloud(id);
+        render();
       };
 
       window.restoreItem = (id) => {
         const idx = deletedState.findIndex(x => x.id === id);
         if (idx === -1) return;
-        state.unshift(deletedState[idx]);
+        const restored = deletedState[idx];
+        state.unshift(restored);
         deletedState.splice(idx, 1);
-        saveAll(); render();
+        saveAll();
+        pushComplaintToCloud(restored);
+        render();
       };
 
       window.arabiataForceLogin = function(e) {
@@ -1387,7 +1497,9 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         document.getElementById('dailyTo').value = rangeTo;
         populateDropdowns();
         render();
-        checkCloudStatus();
+        checkCloudStatus().then(ok => {
+          if (ok) syncComplaintsFromCloud();
+        });
       };
 
       document.getElementById('fOrderType').addEventListener('change', updateCategoryOptions);
@@ -1482,6 +1594,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
         e.preventDefault();
         const editId = Number(document.getElementById('editId').value || 0);
         const existingTime = document.getElementById('editTime').value;
+        const existingItem = editId ? state.find(x => x.id === editId) : null;
         const payload = {
           id: editId || Date.now(),
           date: selectedDate || todayStr(),
@@ -1493,7 +1606,9 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           category: document.getElementById('fCategory').value,
           status: document.getElementById('fStatus').value,
           action: document.getElementById('fAction').value.trim(),
-          notes: document.getElementById('fNotes').value.trim()
+          notes: document.getElementById('fNotes').value.trim(),
+          branchReply: existingItem?.branchReply || '',
+          acceptedAt: existingItem?.acceptedAt || null
         };
         if (editId) {
           state = state.map(x => x.id === editId ? payload : x);
@@ -1501,6 +1616,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
           state.unshift(payload);
         }
         saveAll();
+        pushComplaintToCloud(payload);
         document.getElementById('complaintModal').classList.add('hidden');
         render();
       });
@@ -1509,8 +1625,9 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
       document.getElementById('alertBanner').addEventListener('click', (e) => e.currentTarget.classList.add('hidden'));
       ['branchFilter','phoneSearch'].forEach(id => document.getElementById(id).addEventListener('input', render));
       document.getElementById('saveDailyBtn').addEventListener('click', () => {
-        ensureDay(selectedDate);
+        const rec = ensureDay(selectedDate);
         saveAll();
+        pushDailyReportToCloud(selectedDate, rec);
         alert(`تم حفظ يومية الأوردرات ليوم ${selectedDate} بنجاح.`);
       });
 
@@ -1556,7 +1673,7 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
               const [date, customer, phone, branch, orderType, category, status, notes] = line.split(',');
               if (customer && notes) {
                 const rawBranch = (branch || '').trim();
-                state.unshift({
+                const item = {
                   id: Date.now() + i,
                   date: (date || todayStr()).trim(),
                   time: nowTimeStr(),
@@ -1568,7 +1685,9 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
                   status: (status || 'جديد').trim(),
                   action: '',
                   notes: notes.trim()
-                });
+                };
+                state.unshift(item);
+                pushComplaintToCloud(item);
               }
             });
             saveAll(); render();
