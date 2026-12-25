@@ -1310,23 +1310,28 @@
         saveAll(); render();
       };
 
-      window.arabiataForceLogin = function(e) {
-        if (e) e.preventDefault();
-        const loginEl = document.getElementById('loginScreen');
-        const appEl = document.getElementById('appShell');
-        const fabEl = document.getElementById('fabBtn');
-        if (loginEl) loginEl.classList.add('hidden');
-        if (appEl) {
-          appEl.classList.remove('hidden');
-          appEl.style.display = 'grid';
-        }
-        if (fabEl) fabEl.classList.remove('hidden');
-        document.getElementById('dailyDate').value = selectedDate;
-        document.getElementById('dailyFrom').value = rangeFrom;
-        document.getElementById('dailyTo').value = rangeTo;
-        try { populateDropdowns(); } catch (err) { console.error(err); }
-        try { render(); } catch (err) { console.error(err); }
-      };
+window.arabiataForceLogin = function(e) {
+  if (e) e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value.trim();
+
+  if (email !== 'admin@arabiata.local' || pass !== '191990') {
+    alert('Arabiata');
+    return;
+  }
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  const appEl = document.getElementById('appShell');
+  appEl.classList.remove('hidden');
+  appEl.style.display = 'grid';
+  document.getElementById('fabBtn').classList.remove('hidden');
+  document.getElementById('dailyDate').value = selectedDate;
+  document.getElementById('dailyFrom').value = rangeFrom;
+  document.getElementById('dailyTo').value = rangeTo;
+  populateDropdowns();
+  render();
+};
+
 
       document.getElementById('fOrderType').addEventListener('change', updateCategoryOptions);
       document.getElementById('loginForm').addEventListener('submit', (e) => window.arabiataForceLogin(e));
