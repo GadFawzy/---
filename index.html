@@ -26,6 +26,8 @@
         --wa: #16a34a;
         --warn: #b45309;
         --warn-soft: #fef3c7;
+        --info: #1d4ed8;
+        --info-soft: #dbeafe;
         --danger: #b91c1c;
         --danger-soft: #fee2e2;
         --font-app: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
@@ -41,6 +43,7 @@
         --brand-soft: rgba(185, 28, 28, 0.26);
         --ok-soft: rgba(21, 128, 61, 0.22);
         --warn-soft: rgba(180, 83, 9, 0.24);
+        --info-soft: rgba(29, 78, 216, 0.26);
         --danger-soft: rgba(185, 28, 28, 0.28);
       }
 
@@ -54,7 +57,6 @@
       button, input, select, textarea { font-family: inherit; }
       .hidden { display: none !important; }
 
-      /* إزالة أسهم الأرقام */
       input[type="number"]::-webkit-inner-spin-button,
       input[type="number"]::-webkit-outer-spin-button {
         -webkit-appearance: none;
@@ -65,7 +67,6 @@
         appearance: textfield;
       }
 
-      /* شارة التخزين المحلي */
       .local-badge {
         display: inline-flex;
         align-items: center;
@@ -79,7 +80,6 @@
         border: 1px solid #fda4af;
       }
 
-      /* لوجو أرابياتا المعتمد */
       .arabiata-logo-mark {
         position: relative;
         width: 84px;
@@ -105,7 +105,6 @@
         object-fit: cover;
       }
 
-      /* شاشة تسجيل الدخول واللوجو */
       .login-wrap {
         min-height: 100vh;
         display: grid;
@@ -154,7 +153,6 @@
         border-color: #fecdd3;
       }
 
-      /* التخطيط الرئيسي */
       .layout {
         display: grid;
         grid-template-columns: 255px 1fr;
@@ -240,6 +238,7 @@
       .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 500; }
       .btn.danger { background: var(--danger); color: #fff; }
       .btn.ok { background: var(--ok); color: #fff; }
+      .btn.info { background: var(--info); color: #fff; }
       .btn.wa { background: var(--wa); color: #fff; }
 
       .cards {
@@ -380,7 +379,6 @@
       }
       body.dark .total-row td { color: #fecaca; }
 
-      /* خريطة الحرارة */
       .heat-1 { background: rgba(254, 226, 226, 0.7); color: #991b1b; font-weight: 700; }
       .heat-2 { background: rgba(252, 165, 165, 0.75); color: #7f1d1d; font-weight: 800; }
       .heat-3 { background: #b91c1c; color: #fff; font-weight: 900; }
@@ -453,6 +451,56 @@
         z-index: 35;
       }
 
+      .toast-stack {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 90;
+        display: grid;
+        gap: 10px;
+        max-width: 360px;
+        width: calc(100% - 36px);
+      }
+      @keyframes bellRing {
+        0%, 100% { transform: rotate(0deg); }
+        15% { transform: rotate(18deg); }
+        30% { transform: rotate(-16deg); }
+        45% { transform: rotate(12deg); }
+        60% { transform: rotate(-10deg); }
+        75% { transform: rotate(6deg); }
+      }
+      .bell-anim {
+        display: inline-block;
+        animation: bellRing 1.1s ease-in-out infinite;
+        transform-origin: top center;
+      }
+      .toast-card {
+        background: var(--surface);
+        color: var(--text);
+        border: 2px solid var(--brand);
+        border-right: 7px solid var(--brand);
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: 0 18px 40px rgba(127, 29, 29, 0.35);
+        display: grid;
+        gap: 6px;
+        font-size: .88rem;
+      }
+      .toast-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 4px;
+      }
+      .toast-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 800;
+        color: var(--brand-dark);
+      }
+      body.dark .toast-head { color: #fecdd3; }
+
       .alert-banner {
         position: fixed;
         bottom: 24px;
@@ -493,12 +541,43 @@
         .layout { grid-template-columns: 1fr; }
         .sidebar { border-left: 0; border-bottom: 1px solid var(--border); }
         .grid-2, .grid-3, .reports-grid, .exec-grid { grid-template-columns: 1fr; }
+  
+        .toast-stack {
+          position: fixed;
+          top: 18px;
+          left: 18px;
+          z-index: 90;
+          display: grid;
+          gap: 10px;
+          max-width: 360px;
+          width: calc(100% - 36px);
+        }
+        .toast-card {
+          background: var(--surface);
+          color: var(--text);
+          border: 1px solid var(--brand);
+          border-right: 5px solid var(--brand);
+          border-radius: 14px;
+          padding: 12px 14px;
+          box-shadow: 0 14px 32px rgba(127, 29, 29, 0.24);
+          display: grid;
+          gap: 4px;
+          font-size: .86rem;
+        }
+        .toast-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-weight: 800;
+          color: var(--brand-dark);
+        }
+        body.dark .toast-head { color: #fecdd3; }
+
         .alert-banner { right: 92px; font-size: .78rem; }
       }
     </style>
   </head>
   <body>
-    <!-- قالب SVG للوجو أرابياتا -->
     <template id="arabiataLogoTemplate">
       <div class="arabiata-logo-mark">
         <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -518,7 +597,6 @@
       </div>
     </template>
 
-    <!-- شاشة تسجيل الدخول واللوجو -->
     <section id="loginScreen" class="login-wrap">
       <form class="login-card" id="loginForm">
         <div id="loginLogoHost"></div>
@@ -526,8 +604,8 @@
         <div class="login-brand-ar">أرابياتا</div>
         <p style="margin:6px 0 20px;color:#6b4c52;font-size:.9rem;">تسجيل الدخول لنظام الشكاوى ويومية الأوردرات</p>
         <div class="field">
-          <label>البريد الإلكتروني</label>
-          <input type="email" id="loginEmail" value="admin@arabiata.local" required />
+          <label>اسم المستخدم أو البريد الإلكتروني</label>
+          <input type="text" id="loginEmail" value="admin@arabiata.local" autocomplete="username" required />
         </div>
         <div class="field">
           <label>كلمة المرور</label>
@@ -537,7 +615,6 @@
       </form>
     </section>
 
-    <!-- التطبيق الرئيسي -->
     <div id="appShell" class="layout hidden">
       <aside class="sidebar">
         <div class="brand-box">
@@ -571,15 +648,15 @@
             <input id="phoneSearch" placeholder="ابحث برقم الهاتف..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn secondary" id="toggleLiveClearBtn" type="button">تفريغ الشاشة</button>
+            <button class="btn secondary" type="button" onclick="arabiataTestBell()" title="اختبار صوت الجرس والإشعار">🔔 اختبار الجرس</button>
             <button class="btn secondary" id="exportCsvBtn">تصدير CSV</button>
             <button class="btn" id="openNewModalBtn">+ بلاغ جديد</button>
           </div>
         </div>
 
-        <!-- 1. البث الحي -->
         <section id="view-live" class="cards"></section>
 
-        <!-- 2. يومية الأوردرات -->
         <section id="view-daily" class="hidden">
           <div class="topbar" style="margin-bottom:10px;">
             <div>
@@ -648,7 +725,6 @@
           </div>
         </section>
 
-        <!-- 3. الأرشيف المحلي -->
         <section id="view-archive" class="hidden">
           <div class="table-wrap">
             <table>
@@ -671,10 +747,8 @@
           </div>
         </section>
 
-        <!-- 4. الشكاوى المحذوفة -->
         <section id="view-deleted" class="cards hidden"></section>
 
-        <!-- 5. تقارير الكفاءة -->
         <section id="view-reports" class="hidden">
           <div class="kpis" id="reportKpis"></div>
 
@@ -694,7 +768,6 @@
             </div>
           </div>
 
-          <!-- 1. فجوة شكاوى الدليفري الحقيقية -->
           <div class="section-title">
             <span>فجوة شكاوى الدليفري الحقيقية (دليفري vs تشغيل وجودة)</span>
             <span style="font-size:.78rem;color:var(--muted);font-weight:500;">فصل مشاكل الطيارين والتوصيل عن مشاكل المطبخ والمنتج</span>
@@ -710,7 +783,6 @@
             </div>
           </div>
 
-          <!-- 2. تقارير التشغيل والجودة والخطورة -->
           <div class="section-title">
             <span>تقارير التشغيل والجودة والخطورة</span>
             <span style="font-size:.78rem;color:var(--muted);font-weight:500;">بلاغات حرجة، خريطة حرارية، عملاء متكررون، وأعمار البلاغات المفتوحة</span>
@@ -734,7 +806,6 @@
             </div>
           </div>
 
-          <!-- 3. ترتيب شكاوى الموظفين -->
           <div class="section-title">
             <span>ترتيب شكاوى الموظفين (Agent Complaints Ranking)</span>
             <span style="font-size:.78rem;color:var(--muted);font-weight:500;">مجمعة حسب الفترة المختارة في يومية الأوردرات</span>
@@ -744,7 +815,6 @@
           </div>
         </section>
 
-        <!-- 6. الإدارة العليا (لوحة استثنائية تنفيذية) -->
         <section id="view-exec" class="hidden">
           <div class="kpis" id="execKpis"></div>
 
@@ -777,7 +847,6 @@
     <button class="fab hidden" id="fabBtn" title="إضافة بلاغ جديد">+</button>
     <div class="alert-banner hidden" id="alertBanner">تنبيه: توجد شكاوى قيد المتابعة — اضغط للإغلاق</div>
 
-    <!-- مودال إضافة/تعديل بلاغ -->
     <div class="modal-backdrop hidden" id="complaintModal">
       <form class="modal" id="complaintForm">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -820,6 +889,14 @@
               <option>مغلقة</option>
             </select>
           </div>
+          <div class="field">
+            <label>تاريخ الطلب</label>
+            <input type="date" id="fOrderDate" />
+          </div>
+          <div class="field">
+            <label>وقت الطلب</label>
+            <input type="time" id="fOrderTime" />
+          </div>
         </div>
         <div class="field">
           <label>الملاحظات / تفاصيل الشكوى *</label>
@@ -839,7 +916,6 @@
       </form>
     </div>
 
-    <!-- مودال الإعدادات وأرقام واتساب الفروع واستيراد CSV -->
     <div class="modal-backdrop hidden" id="settingsModal">
       <div class="modal">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -862,6 +938,75 @@
             <input type="file" id="csvFileInput" accept=".csv" />
           </div>
         </div>
+        <div id="usersManagementSection" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <h4 style="margin:0 0 10px;color:var(--brand-dark);">تغيير بيانات الدخول وإدارة مستخدمي الفروع والصلاحيات</h4>
+
+          <div class="card" style="margin-bottom:12px;background:var(--surface-2);">
+            <strong style="font-size:.88rem;">تعديل بيانات حسابك الحالي</strong>
+            <div class="grid-3" style="margin-top:6px;">
+              <div class="field" style="margin-bottom:0;">
+                <label>اسم المستخدم أو البريد الحالي</label>
+                <input type="text" id="curUserEmail" autocomplete="username" />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label>كلمة المرور الجديدة (اتركها فارغة لو مش هتغيرها)</label>
+                <input type="password" id="curUserNewPass" placeholder="••••••••" />
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button type="button" class="btn ok" id="updateMyAccountBtn" style="width:100%;">تحديث حسابي</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <strong style="font-size:.88rem;">إنشاء مستخدم جديد (لفرع محدد أو الكل)</strong>
+            <div class="grid-2" style="margin-top:6px;">
+              <div class="field" style="margin-bottom:6px;">
+                <label>الاسم / المسمى</label>
+                <input id="nuName" placeholder="مثال: مدير فرع روكسي" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>اسم المستخدم (بدون @ مسموح)</label>
+                <input type="text" id="nuEmail" placeholder="مثال: roxy" autocomplete="username" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>كلمة المرور</label>
+                <input type="password" id="nuPass" placeholder="123456" />
+              </div>
+              <div class="field" style="margin-bottom:6px;">
+                <label>نطاق الفروع</label>
+                <select id="nuBranchScope"></select>
+              </div>
+            </div>
+
+            <div style="font-size:.82rem;font-weight:700;margin:6px 0 4px;">الصفحات المسموح بالدخول إليها:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;margin-bottom:8px;">
+              <label><input type="checkbox" class="nu-view" value="live" checked /> البث المباشر</label>
+              <label><input type="checkbox" class="nu-view" value="daily" /> يومية الأوردرات</label>
+              <label><input type="checkbox" class="nu-view" value="archive" checked /> الأرشيف</label>
+              <label><input type="checkbox" class="nu-view" value="deleted" /> المحذوفة</label>
+              <label><input type="checkbox" class="nu-view" value="reports" /> التقارير</label>
+              <label><input type="checkbox" class="nu-view" value="exec" /> الإدارة العليا</label>
+            </div>
+
+            <div style="font-size:.82rem;font-weight:700;margin:6px 0 4px;">الصلاحيات والإجراءات:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;margin-bottom:10px;">
+              <label><input type="checkbox" id="nuCanCreate" checked /> إضافة بلاغ</label>
+              <label><input type="checkbox" id="nuCanEdit" checked /> تعديل / تغيير حالة</label>
+              <label><input type="checkbox" id="nuCanDelete" /> حذف واسترجاع</label>
+              <label><input type="checkbox" id="nuCanExport" /> تصدير CSV</label>
+              <label><input type="checkbox" id="nuCanSettings" /> فتح الإعدادات وإدارة المستخدمين</label>
+              <label><input type="checkbox" id="nuCanReceive" checked /> تم استقبال الشكوى (يوزر الفرع)</label>
+            </div>
+
+            <button type="button" class="btn" id="addUserBtn">+ إضافة المستخدم</button>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom:0;">
+            <table id="usersListTable" style="min-width:100%;"></table>
+          </div>
+        </div>
+
         <h4 style="margin:14px 0 8px;">أرقام واتساب الفروع (لإرسال الشكاوى مباشرة للفرع)</h4>
         <div class="grid-3" id="waNumbersGrid"></div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
@@ -871,6 +1016,60 @@
       </div>
     </div>
 
+    <div class="modal-backdrop hidden" id="editUserModal">
+      <form class="modal" id="editUserForm">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">تعديل بيانات وصلاحيات المستخدم</h3>
+          <button type="button" class="btn secondary" id="closeEditUserModalBtn">✕</button>
+        </div>
+        <input type="hidden" id="euId" />
+        <div class="grid-2">
+          <div class="field">
+            <label>الاسم / المسمى *</label>
+            <input id="euName" required />
+          </div>
+          <div class="field">
+            <label>اسم المستخدم (بدون @ مسموح) *</label>
+            <input type="text" id="euEmail" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label>كلمة المرور الجديدة (اتركها فارغة للإبقاء على الحالية)</label>
+            <input type="password" id="euPass" placeholder="••••••••" />
+          </div>
+          <div class="field">
+            <label>نطاق الفروع</label>
+            <select id="euBranchScope"></select>
+          </div>
+        </div>
+
+        <div style="font-size:.84rem;font-weight:700;margin:8px 0 4px;">الصفحات المسموح بالدخول إليها:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:.84rem;margin-bottom:10px;">
+          <label><input type="checkbox" class="eu-view" value="live" /> البث المباشر</label>
+          <label><input type="checkbox" class="eu-view" value="daily" /> يومية الأوردرات</label>
+          <label><input type="checkbox" class="eu-view" value="archive" /> الأرشيف</label>
+          <label><input type="checkbox" class="eu-view" value="deleted" /> المحذوفة</label>
+          <label><input type="checkbox" class="eu-view" value="reports" /> التقارير</label>
+          <label><input type="checkbox" class="eu-view" value="exec" /> الإدارة العليا</label>
+        </div>
+
+        <div style="font-size:.84rem;font-weight:700;margin:8px 0 4px;">الصلاحيات والإجراءات:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:.84rem;margin-bottom:14px;">
+          <label><input type="checkbox" id="euCanCreate" /> إضافة بلاغ</label>
+          <label><input type="checkbox" id="euCanEdit" /> تعديل / تغيير حالة</label>
+          <label><input type="checkbox" id="euCanDelete" /> حذف واسترجاع</label>
+          <label><input type="checkbox" id="euCanExport" /> تصدير CSV</label>
+          <label><input type="checkbox" id="euCanSettings" /> فتح الإعدادات وإدارة المستخدمين</label>
+          <label><input type="checkbox" id="euCanReceive" /> تم استقبال الشكوى (يوزر الفرع)</label>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn secondary" id="cancelEditUserModalBtn">إلغاء</button>
+          <button type="submit" class="btn ok">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="branchToastStack" class="toast-stack" aria-live="polite"></div>
     <script>
       const BRANCHES = [
         'الكوربه',
@@ -930,6 +1129,30 @@
       const SETTINGS_KEY = 'arabiata_settings_v2';
       const DAILY_BY_DATE_KEY = 'arabiata_daily_by_date_v1';
       const LEGACY_DAILY_KEY = 'arabiata_daily_v2';
+      const USERS_KEY = 'arabiata_users_v1';
+
+      const normalizeUsername = (val) => String(val || '').trim().replace(/^@+/, '').toLowerCase();
+      const normalizeBranchName = (val) => String(val || '').replace(/^فرع\s+/u, '').trim();
+
+      const defaultUsers = [
+        {
+          id: 1,
+          name: 'المدير العام',
+          email: 'admin@arabiata.local',
+          pass: '191990',
+          branchScope: 'all',
+          role: 'admin',
+          views: ['live', 'daily', 'archive', 'deleted', 'reports', 'exec'],
+          perms: { create: true, edit: true, delete: true, export: true, settings: true, receive: true }
+        }
+      ];
+
+      let users = [];
+      let currentUser = null;
+
+      function saveUsers() {
+        try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); broadcastSync('users'); } catch (e) { console.error(e); }
+      }
 
       const escapeHtml = (val) => String(val ?? '')
         .replace(/&/g, '&amp;')
@@ -1097,6 +1320,8 @@
         if (legacy) dailyByDate[todayStr()] = normalizeDayRecord(legacy);
       }
 
+      users = safeParse(USERS_KEY, defaultUsers);
+      if (!Array.isArray(users) || !users.length) users = defaultUsers;
       let currentView = 'live';
       let dailyMode = 'single';
       let selectedDate = todayStr();
@@ -1167,12 +1392,227 @@
         ? getAggregatedDaily(rangeFrom, rangeTo).record
         : ensureDay(selectedDate);
 
+      const SYNC_CHANNEL_NAME = 'arabiata_sync_v1';
+      let syncChannel = null;
+      try {
+        if ('BroadcastChannel' in window) {
+          syncChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+        }
+      } catch (e) {}
+
+      function broadcastSync(reason = 'updated') {
+        try {
+          localStorage.setItem('arabiata_last_sync_v1', JSON.stringify({ reason, ts: Date.now() }));
+        } catch (e) {}
+        try {
+          syncChannel?.postMessage({ reason, ts: Date.now() });
+        } catch (e) {}
+      }
+
+      const NOTIFIED_KEY_PREFIX = 'arabiata_notified_complaints_v1_';
+
+      function getNotifiedSet(scopeKey) {
+        try {
+          const arr = JSON.parse(localStorage.getItem(NOTIFIED_KEY_PREFIX + scopeKey) || '[]');
+          return new Set(Array.isArray(arr) ? arr : []);
+        } catch {
+          return new Set();
+        }
+      }
+
+      function saveNotifiedSet(scopeKey, setObj) {
+        try {
+          localStorage.setItem(NOTIFIED_KEY_PREFIX + scopeKey, JSON.stringify(Array.from(setObj).slice(-500)));
+        } catch {}
+      }
+
+      let bellAudioCtx = null;
+      let bellStopTimer = null;
+
+      function stopBellSound() {
+        if (bellStopTimer) {
+          clearTimeout(bellStopTimer);
+          bellStopTimer = null;
+        }
+        if (bellAudioCtx) {
+          bellAudioCtx.close().catch(() => {});
+          bellAudioCtx = null;
+        }
+      }
+
+      function playAlertTone(repeatCycles = 3) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          stopBellSound();
+          const ctx = new AudioCtx();
+          bellAudioCtx = ctx;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+
+          const pattern = [
+            { freq: 1046.5, offset: 0.0, dur: 0.16 },
+            { freq: 1318.5, offset: 0.18, dur: 0.18 },
+            { freq: 1567.98, offset: 0.38, dur: 0.28 }
+          ];
+
+          const cycleLen = 0.95;
+          let maxEnd = 0;
+
+          for (let c = 0; c < repeatCycles; c++) {
+            const baseTime = ctx.currentTime + c * cycleLen;
+            pattern.forEach(note => {
+              const osc = ctx.createOscillator();
+              const osc2 = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc2.type = 'triangle';
+              osc.frequency.setValueAtTime(note.freq, baseTime + note.offset);
+              osc2.frequency.setValueAtTime(note.freq * 2, baseTime + note.offset);
+
+              gain.gain.setValueAtTime(0.001, baseTime + note.offset);
+              gain.gain.exponentialRampToValueAtTime(0.32, baseTime + note.offset + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, baseTime + note.offset + note.dur);
+
+              osc.connect(gain);
+              osc2.connect(gain);
+              gain.connect(ctx.destination);
+
+              osc.start(baseTime + note.offset);
+              osc2.start(baseTime + note.offset);
+              osc.stop(baseTime + note.offset + note.dur + 0.03);
+              osc2.stop(baseTime + note.offset + note.dur + 0.03);
+              maxEnd = Math.max(maxEnd, (c * cycleLen) + note.offset + note.dur + 0.1);
+            });
+          }
+
+          if (navigator.vibrate) {
+            navigator.vibrate([250, 120, 250, 120, 350]);
+          }
+
+          bellStopTimer = setTimeout(() => stopBellSound(), Math.ceil(maxEnd * 1000) + 200);
+        } catch {}
+      }
+
+      window.arabiataTestBell = function() {
+        requestBrowserNotificationPermission();
+        playAlertTone(3);
+        showBranchToast({
+          id: 'test',
+          branch: currentUser?.branchScope && currentUser.branchScope !== 'all' ? currentUser.branchScope : 'روكسى',
+          customer: 'اختبار تنبيه الجرس',
+          phone: '01000000000',
+          category: 'تنبيه تجريبي',
+          orderType: 'HD',
+          notes: 'هذا اختبار لصوت الجرس والإشعار في المتصفح.'
+        });
+      };
+
+      function showBranchToast(item) {
+        const stack = document.getElementById('branchToastStack');
+        if (!stack) return;
+        const card = document.createElement('div');
+        card.className = 'toast-card';
+        card.innerHTML = `
+          <div class="toast-head">
+            <span><span class="bell-anim">🔔</span> شكوى جديدة لفرع ${escapeHtml(item.branch)}</span>
+            <button type="button" class="btn secondary" style="padding:2px 7px;font-size:.72rem;">✕</button>
+          </div>
+          <div><strong>${escapeHtml(item.customer)}</strong> • ${escapeHtml(item.category)} (${escapeHtml(item.orderType)})</div>
+          <div style="color:var(--muted);font-size:.78rem;">${escapeHtml(item.notes || '')}</div>
+          <div class="toast-actions">
+            <button type="button" class="btn secondary" data-ring style="padding:4px 9px;font-size:.75rem;">🔊 إعادة الجرس</button>
+            <button type="button" class="btn ok" data-open style="padding:4px 9px;font-size:.75rem;">عرض البث</button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          stopBellSound();
+          card.remove();
+        });
+        card.querySelector('[data-ring]').addEventListener('click', () => playAlertTone(2));
+        card.querySelector('[data-open]').addEventListener('click', () => {
+          stopBellSound();
+          document.querySelector('.nav-btn[data-view="live"]')?.click();
+          card.remove();
+        });
+        stack.prepend(card);
+        setTimeout(() => card.remove(), 20000);
+      }
+
+      function requestBrowserNotificationPermission() {
+        try {
+          if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+          }
+        } catch {}
+      }
+
+      function notifyBranchForNewComplaints(itemsList, playSound = true) {
+        if (!currentUser || currentUser.branchScope === 'all') return;
+        const scopeBranch = normalizeBranchName(currentUser.branchScope);
+        const scopeKey = `${currentUser.id}_${scopeBranch}`;
+        const notified = getNotifiedSet(scopeKey);
+        const fresh = (itemsList || []).filter(x =>
+          normalizeBranchName(x.branch) === scopeBranch && !notified.has(String(x.id))
+        );
+        if (!fresh.length) return;
+
+        fresh.forEach(item => {
+          notified.add(String(item.id));
+          showBranchToast(item);
+          try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              const n = new Notification(`🔔 شكوى جديدة - فرع ${item.branch}`, {
+                body: `${item.customer} (${item.phone}) — ${item.category}: ${item.notes || ''}`,
+                tag: `arabiata-complaint-${item.id}`,
+                requireInteraction: true,
+                silent: false
+              });
+              n.onclick = () => {
+                window.focus();
+                stopBellSound();
+                document.querySelector('.nav-btn[data-view="live"]')?.click();
+                n.close();
+              };
+            }
+          } catch {}
+        });
+        saveNotifiedSet(scopeKey, notified);
+        if (playSound) playAlertTone(4);
+      }
+
+      function reloadFromStorageAndRender() {
+        const nextState = safeParse(STORAGE_KEY, state);
+        if (Array.isArray(nextState)) state = nextState;
+        const nextDeleted = safeParse(DELETED_KEY, deletedState);
+        if (Array.isArray(nextDeleted)) deletedState = nextDeleted;
+        const nextUsers = safeParse(USERS_KEY, users);
+        if (Array.isArray(nextUsers) && nextUsers.length) users = nextUsers;
+        if (currentUser) {
+          const refreshed = users.find(u => u.id === currentUser.id);
+          if (refreshed) currentUser = refreshed;
+          render();
+          notifyBranchForNewComplaints(state, true);
+        }
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY || e.key === DELETED_KEY || e.key === USERS_KEY || e.key === 'arabiata_last_sync_v1') {
+          reloadFromStorageAndRender();
+        }
+      });
+      if (syncChannel) {
+        syncChannel.onmessage = () => reloadFromStorageAndRender();
+      }
+
       function saveAll() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           localStorage.setItem(DELETED_KEY, JSON.stringify(deletedState));
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
           localStorage.setItem(DAILY_BY_DATE_KEY, JSON.stringify(dailyByDate));
+          broadcastSync('saveAll');
         } catch (err) {
           console.error('Storage error:', err);
         }
@@ -1218,6 +1658,7 @@
           `🧾 *نوع الأوردر:* ${item.orderType}`,
           `🏷️ *التصنيف:* ${item.category}`,
           `📅 *التاريخ:* ${item.date}`,
+          ...(item.orderDate || item.orderTime ? [`🧾 *تاريخ/وقت الطلب:* ${item.orderDate || '—'} ${item.orderTime || ''}`.trim()] : []),
           `📝 *التفاصيل:* ${item.notes}`,
           `🛠️ *الإجراء:* ${item.action || 'لم يتم تحديد إجراء بعد'}`
         ].join('\n');
@@ -1229,11 +1670,164 @@
         if (item) sendWhatsApp(item);
       };
 
-      const filteredItems = () => {
-        const b = document.getElementById('branchFilter')?.value || 'all';
-        const q = (document.getElementById('phoneSearch')?.value || '').trim();
-        return state.filter(x => (b === 'all' || x.branch === b) && (!q || String(x.phone || '').includes(q)));
+      const LIVE_CUTOFF_KEY = 'arabiata_live_cutoff_v1';
+      const DAILY_CUTOFF_KEY = 'arabiata_live_daily_cutoff_v1';
+
+      function normalizeTime24(t) {
+        const raw = String(t || '07:00:00').trim();
+        const parts = raw.split(':');
+        const h = String(Math.min(23, Math.max(0, Number(parts[0] || 0)))).padStart(2, '0');
+        const m = String(Math.min(59, Math.max(0, Number(parts[1] || 0)))).padStart(2, '0');
+        const s = String(Math.min(59, Math.max(0, Number(parts[2] || 0)))).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      function getDailyCutoffConfig() {
+        const parsed = safeParse(DAILY_CUTOFF_KEY, null);
+        if (!parsed || typeof parsed !== 'object') return { enabled: false, time: '07:00:00' };
+        return {
+          enabled: !!parsed.enabled,
+          time: normalizeTime24(parsed.time || '07:00:00')
+        };
+      }
+
+      function setDailyCutoffConfig(cfg) {
+        try {
+          if (!cfg || !cfg.enabled) {
+            localStorage.setItem(DAILY_CUTOFF_KEY, JSON.stringify({ enabled: false, time: normalizeTime24(cfg?.time || '07:00:00') }));
+          } else {
+            localStorage.setItem(DAILY_CUTOFF_KEY, JSON.stringify({ enabled: true, time: normalizeTime24(cfg.time) }));
+          }
+          broadcastSync('daily_cutoff');
+        } catch (e) {}
+      }
+
+      function computeEffectiveDailyCutoffTs(dailyCfg) {
+        if (!dailyCfg || !dailyCfg.enabled) return null;
+        const t = normalizeTime24(dailyCfg.time);
+        const now = new Date();
+        const todayDate = todayStr();
+        const todayTs = Date.parse(`${todayDate}T${t}`);
+        if (Number.isNaN(todayTs)) return null;
+        if (now.getTime() >= todayTs) {
+          return { ts: todayTs, label: `يومي ${todayDate} ${t}` };
+        }
+        const prev = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const y = prev.getFullYear();
+        const m = String(prev.getMonth() + 1).padStart(2, '0');
+        const d = String(prev.getDate()).padStart(2, '0');
+        const prevDate = `${y}-${m}-${d}`;
+        const prevTs = Date.parse(`${prevDate}T${t}`);
+        if (Number.isNaN(prevTs)) return null;
+        return { ts: prevTs, label: `يومي ${prevDate} ${t}` };
+      }
+
+      function getLiveCutoff() {
+        const parsed = safeParse(LIVE_CUTOFF_KEY, null);
+        if (parsed && typeof parsed === 'object' && parsed.ts) return parsed;
+        return null;
+      }
+
+      function setLiveCutoff(obj) {
+        try {
+          if (!obj) localStorage.removeItem(LIVE_CUTOFF_KEY);
+          else localStorage.setItem(LIVE_CUTOFF_KEY, JSON.stringify(obj));
+          broadcastSync('cutoff');
+        } catch (e) {}
+      }
+
+      function getEffectiveLiveCutoff() {
+        const manual = getLiveCutoff();
+        const dailyCfg = getDailyCutoffConfig();
+        const dailyEff = computeEffectiveDailyCutoffTs(dailyCfg);
+        if (manual && dailyEff) {
+          return Number(dailyEff.ts) >= Number(manual.ts) ? dailyEff : manual;
+        }
+        return dailyEff || manual || null;
+      }
+
+      function parseArabicTimeTo24(timeStr) {
+        const s = String(timeStr || '').trim();
+        if (!s) return '00:00:00';
+        const isPM = s.includes('م') || /pm/i.test(s);
+        const isAM = s.includes('ص') || /am/i.test(s);
+        const mapped = s.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632));
+        const parts = mapped.match(/(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+        if (!parts) return '00:00:00';
+        let h = Number(parts[1] || 0);
+        const m = String(Number(parts[2] || 0)).padStart(2, '0');
+        const sec = String(Number(parts[3] || 0)).padStart(2, '0');
+        if (isPM && h < 12) h += 12;
+        if (isAM && h === 12) h = 0;
+        return `${String(h).padStart(2, '0')}:${m}:${sec}`;
+      }
+
+      function parseComplaintTimestamp(item) {
+        const d = String(item?.date || '').trim();
+        if (!d) return 0;
+        const t = parseArabicTimeTo24(item?.time || '00:00:00');
+        const ms = Date.parse(`${d}T${t}`);
+        return Number.isNaN(ms) ? 0 : ms;
+      }
+
+      function updateCutoffBadge() {
+        const toggleBtn = document.getElementById('toggleLiveClearBtn');
+        const eff = getEffectiveLiveCutoff();
+        const hasCutoff = !!(eff && eff.ts);
+
+        if (toggleBtn) {
+          toggleBtn.textContent = hasCutoff ? 'إلغاء التفريغ' : 'تفريغ الشاشة';
+          toggleBtn.classList.toggle('warn', false);
+          toggleBtn.classList.toggle('ok', hasCutoff);
+          toggleBtn.classList.toggle('secondary', !hasCutoff);
+        }
+      }
+
+      function clearLiveCutoffNow() {
+        setLiveCutoff(null);
+        const dailyCfg = getDailyCutoffConfig();
+        if (dailyCfg.enabled) {
+          setDailyCutoffConfig({ enabled: false, time: dailyCfg.time });
+        }
+        render();
+      }
+
+      function setLiveCutoffToNow() {
+        const now = new Date();
+        const d = todayStr();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const t = `${hh}:${mm}:${ss}`;
+        const ts = Date.parse(`${d}T${t}`);
+        if (!Number.isNaN(ts)) {
+          setLiveCutoff({ date: d, time: t, ts, label: `${d} ${t}` });
+        }
+        render();
+      }
+
+      const filteredLiveItems = () => {
+        const base = filteredItems();
+        const eff = getEffectiveLiveCutoff();
+        if (!eff || !eff.ts) return base;
+        return base.filter(x => parseComplaintTimestamp(x) >= Number(eff.ts));
       };
+
+      const filteredItems = () => {
+        const b = (currentUser && currentUser.branchScope !== 'all')
+          ? currentUser.branchScope
+          : (document.getElementById('branchFilter')?.value || 'all');
+        const q = (document.getElementById('phoneSearch')?.value || '').trim();
+        return state.filter(x => (b === 'all' || normalizeBranchName(x.branch) === normalizeBranchName(b)) && (!q || String(x.phone || '').includes(q)));
+      };
+
+      function canUserReceiveComplaint(user, item) {
+        if (!user) return false;
+        if (user.role === 'admin' || user.branchScope === 'all') return false;
+        const perms = user.perms || {};
+        if (!perms.receive) return false;
+        return normalizeBranchName(user.branchScope) === normalizeBranchName(item.branch);
+      }
 
       function getComplaintsForDailyScope() {
         if (dailyMode === 'range') {
@@ -1678,35 +2272,51 @@
       function render() {
         const items = filteredItems();
 
-        document.getElementById('view-live').innerHTML = items.map(x => {
-          const meta = getStatusMeta(x.status);
+        updateCutoffBadge();
+        const liveItems = filteredLiveItems();
+        document.getElementById('view-live').innerHTML = liveItems.map(x => {
+          const normalizedStatus = x.status === 'مقفله' ? 'مغلقة' : (x.status === 'تم حل المشكلة' ? 'قيد المتابعة' : x.status);
+          const meta = getStatusMeta(normalizedStatus);
+          const allowReceive = canUserReceiveComplaint(currentUser, x);
+          const isReceived = !!x.receivedAt;
           return `
             <article class="card ${meta.cardClass}">
               <div class="card-top">
                 <strong>${escapeHtml(x.customer)}</strong>
-                <span class="pill ${meta.pillClass}">${escapeHtml(x.status)}</span>
+                <span class="pill ${meta.pillClass}">${escapeHtml(normalizedStatus)}</span>
               </div>
               <div style="font-size:.84rem;color:var(--muted);">${escapeHtml(x.phone)} • <strong>${escapeHtml(x.branch)}</strong> • ${escapeHtml(x.orderType)}</div>
               <div><strong>${escapeHtml(x.category)}:</strong> ${escapeHtml(x.notes)}</div>
               ${x.action ? `<div style="font-size:.82rem;color:var(--muted);"><strong>الإجراء:</strong> ${escapeHtml(x.action)}</div>` : ''}
-              <div style="font-size:.8rem;color:var(--muted);">التاريخ: ${escapeHtml(x.date)} • الوقت: <strong>${escapeHtml(x.time || '—')}</strong></div>
+              ${isReceived ? `<div style="font-size:.82rem;background:var(--info-soft, #dbeafe);color:var(--info, #1d4ed8);padding:8px 10px;border-radius:8px;">
+                <strong>تم استقبال الشكوى</strong>${x.receivedBy ? ` بواسطة (${escapeHtml(x.receivedBy)})` : ''}
+                <div style="font-size:.75rem;margin-top:3px;">وقت الاستقبال: <strong>${escapeHtml(x.receivedAt)}</strong></div>
+              </div>` : ''}
+              <div style="font-size:.8rem;color:var(--muted);display:grid;gap:3px;line-height:1.45;">
+                <div>تاريخ تسجيل الشكوى: <strong>${escapeHtml(x.date || '—')}</strong></div>
+                <div>وقت تسجيل الشكوى: <strong>${escapeHtml(x.time || '—')}</strong></div>
+                <div>تاريخ الطلب: <strong>${escapeHtml(x.orderDate || '—')}</strong></div>
+                <div>وقت الطلب: <strong>${escapeHtml(x.orderTime || '—')}</strong></div>
+              </div>
               <div class="actions">
                 <button class="btn wa" onclick="sendWhatsAppById(${x.id})">واتساب الفرع</button>
-                <button class="btn secondary" onclick="toggleStatus(${x.id})">تغيير الحالة</button>
-                <button class="btn secondary" onclick="editItem(${x.id})">تعديل</button>
-                <button class="btn danger" onclick="deleteItem(${x.id})">حذف</button>
+                ${allowReceive && !isReceived ? `<button class="btn info" onclick="markComplaintReceived(${x.id})">تم استقبال الشكوى</button>` : ''}
+                ${!currentUser || currentUser?.perms?.edit ? `<button class="btn secondary" onclick="toggleStatus(${x.id})">تغيير الحالة</button>` : ''}
+                ${!currentUser || currentUser?.perms?.edit ? `<button class="btn secondary" onclick="editItem(${x.id})">تعديل</button>` : ''}
+                ${!currentUser || currentUser?.perms?.delete ? `<button class="btn danger" onclick="deleteItem(${x.id})">حذف</button>` : ''}
               </div>
             </article>
           `;
         }).join('') || '<div class="card">لا توجد بلاغات مطابقة.</div>';
 
         document.getElementById('archiveBody').innerHTML = items.map(x => {
-          const meta = getStatusMeta(x.status);
+          const normalizedStatus = x.status === 'مقفله' ? 'مغلقة' : (x.status === 'تم حل المشكلة' ? 'قيد المتابعة' : x.status);
+          const meta = getStatusMeta(normalizedStatus);
           return `
             <tr>
-              <td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.time || '—')}</td><td>${escapeHtml(x.customer)}</td><td>${escapeHtml(x.phone)}</td><td><strong>${escapeHtml(x.branch)}</strong></td>
-              <td>${escapeHtml(x.orderType)}</td><td>${escapeHtml(x.category)}</td><td><span class="pill ${meta.pillClass}">${escapeHtml(x.status)}</span></td>
-              <td style="text-align:right;white-space:normal;">${escapeHtml(x.notes)}</td>
+              <td>${escapeHtml(x.orderDate || x.date)}</td><td>${escapeHtml(x.orderTime || x.time || '—')}</td><td>${escapeHtml(x.customer)}</td><td>${escapeHtml(x.phone)}</td><td><strong>${escapeHtml(x.branch)}</strong></td>
+              <td>${escapeHtml(x.orderType)}</td><td>${escapeHtml(x.category)}</td><td><span class="pill ${meta.pillClass}">${escapeHtml(normalizedStatus)}</span></td>
+              <td style="text-align:right;white-space:normal;">${escapeHtml(x.notes)}${x.receivedAt ? `<br><small style="color:var(--info, #1d4ed8);"><strong>تم استقبال الشكوى:</strong> ${escapeHtml(x.receivedBy || 'الفرع')} (${escapeHtml(x.receivedAt)})</small>` : ''}</td>
               <td><button class="btn wa" style="padding:4px 8px;font-size:.75rem;" onclick="sendWhatsAppById(${x.id})">إرسال</button></td>
             </tr>`;
         }).join('');
@@ -1725,7 +2335,7 @@
         const kpiHtml = `
           <div class="kpi"><span>إجمالي الشكاوى</span><strong>${total}</strong></div>
           <div class="kpi"><span>قيد المتابعة / جديد</span><strong>${openCount}</strong></div>
-          <div class="kpi"><span>تم الحل / مغلقة</span><strong>${closed}</strong></div>
+          <div class="kpi"><span>مغلقة</span><strong>${closed}</strong></div>
           <div class="kpi"><span>نسبة الإغلاق</span><strong>${closeRate}%</strong></div>
         `;
         document.getElementById('reportKpis').innerHTML = kpiHtml;
@@ -1768,13 +2378,38 @@
         if (currentView === 'daily') renderDailyTables();
       }
 
+      window.markComplaintReceived = (id) => {
+        const item = state.find(x => x.id === id);
+        if (!item) return;
+        if (!canUserReceiveComplaint(currentUser, item)) {
+          alert('ليس لديك صلاحية تأكيد استقبال شكاوى هذا الفرع.');
+          return;
+        }
+        const receivedAt = `${todayStr()} • ${nowTimeStr()}`;
+        state = state.map(x => x.id === id ? {
+          ...x,
+          received: true,
+          receivedBy: currentUser?.name || `فرع ${x.branch}`,
+          receivedAt,
+          status: x.status === 'جديد' ? 'قيد المتابعة' : x.status
+        } : x);
+        saveAll();
+        broadcastSync('complaints_received');
+        render();
+      };
+
       window.toggleStatus = (id) => {
         const order = ['جديد', 'قيد المتابعة', 'مغلقة'];
         const item = state.find(x => x.id === id);
         if (!item) return;
-        const cur = item.status === 'مقفله' ? 'مغلقة' : item.status;
+        const cur = item.status === 'مقفله' ? 'مغلقة' : (item.status === 'تم حل المشكلة' ? 'قيد المتابعة' : item.status);
+        if (cur === 'مغلقة') {
+          const ok = window.confirm(`تنبيه: الشكوى الخاصة بالعميل "${item.customer}" (فرع ${item.branch}) مغلقة حالياً. هل أنت متأكد من تغيير حالتها؟`);
+          if (!ok) return;
+        }
         const idx = order.indexOf(cur);
-        item.status = order[(idx === -1 ? 0 : idx + 1) % order.length];
+        const nextStatus = order[(idx === -1 ? 0 : idx + 1) % order.length];
+        item.status = nextStatus;
         saveAll(); render();
       };
 
@@ -1789,7 +2424,10 @@
         document.getElementById('fCustomer').value = item.customer;
         document.getElementById('fPhone').value = item.phone;
         document.getElementById('fCategory').value = COMPLAINT_CATEGORIES.includes(item.category) ? item.category : 'غير ذلك';
-        document.getElementById('fStatus').value = item.status === 'مقفله' ? 'مغلقة' : item.status;
+        const st = item.status === 'مقفله' ? 'مغلقة' : (item.status === 'تم حل المشكلة' ? 'قيد المتابعة' : (item.status || 'جديد'));
+        document.getElementById('fStatus').value = st;
+        document.getElementById('fOrderDate').value = item.orderDate || item.date || '';
+        document.getElementById('fOrderTime').value = item.orderTime || '';
         document.getElementById('fAction').value = item.action || '';
         document.getElementById('fNotes').value = item.notes;
         document.getElementById('complaintModal').classList.remove('hidden');
@@ -1811,13 +2449,56 @@
         saveAll(); render();
       };
 
+      function applyUserPermissions(user) {
+        currentUser = user;
+        user.perms = { create: false, edit: false, delete: false, export: false, settings: false, receive: false, ...(user.perms || {}) };
+
+        const label = document.getElementById('branchCountLabel');
+        if (label) {
+          label.textContent = user.branchScope === 'all'
+            ? `${user.name} • جميع الفروع (${BRANCHES.length})`
+            : `${user.name} • فرع ${user.branchScope}`;
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const v = btn.dataset.view;
+          btn.classList.toggle('hidden', !user.views.includes(v));
+        });
+
+        const firstAllowed = user.views[0] || 'live';
+        currentView = firstAllowed;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === firstAllowed));
+        ['live','daily','archive','deleted','reports','exec'].forEach(v => {
+          document.getElementById('view-' + v).classList.toggle('hidden', v !== firstAllowed);
+        });
+
+        document.getElementById('openNewModalBtn').classList.toggle('hidden', !user.perms.create);
+        document.getElementById('fabBtn').classList.toggle('hidden', !user.perms.create);
+        document.getElementById('exportCsvBtn').classList.toggle('hidden', !user.perms.export);
+        document.getElementById('exportDailyCsvBtn').classList.toggle('hidden', !user.perms.export);
+        document.getElementById('openSettingsBtn').classList.toggle('hidden', !user.perms.settings);
+
+        const filter = document.getElementById('branchFilter');
+        const fBranch = document.getElementById('fBranch');
+        if (user.branchScope !== 'all') {
+          filter.value = user.branchScope;
+          filter.disabled = true;
+          fBranch.value = user.branchScope;
+          fBranch.disabled = true;
+        } else {
+          filter.disabled = false;
+          fBranch.disabled = false;
+        }
+      }
+
       window.arabiataForceLogin = function(e) {
         if (e) e.preventDefault();
-        const email = document.getElementById('loginEmail').value.trim();
+        const username = normalizeUsername(document.getElementById('loginEmail').value);
         const pass = document.getElementById('loginPass').value.trim();
 
-        if (email.toLowerCase() !== 'admin@arabiata.local' || pass !== '191990') {
-          alert('البريد الإلكتروني أو كلمة المرور غير صحيحة');
+        const matched = users.find(u => normalizeUsername(u.email) === username && u.pass === pass);
+        if (!matched) {
+          alert('اسم المستخدم أو كلمة المرور غير صحيحة');
           return;
         }
 
@@ -1825,12 +2506,22 @@
         const appEl = document.getElementById('appShell');
         appEl.classList.remove('hidden');
         appEl.style.display = 'grid';
-        document.getElementById('fabBtn').classList.remove('hidden');
         document.getElementById('dailyDate').value = selectedDate;
         document.getElementById('dailyFrom').value = rangeFrom;
         document.getElementById('dailyTo').value = rangeTo;
         applyFontStyle(settings.fontStyle);
         populateDropdowns();
+        requestBrowserNotificationPermission();
+        applyUserPermissions(matched);
+        if (matched.branchScope !== 'all') {
+          const scopeBranch = normalizeBranchName(matched.branchScope);
+          const scopeKey = `${matched.id}_${scopeBranch}`;
+          const existingSet = getNotifiedSet(scopeKey);
+          if (!existingSet.size) {
+            state.filter(x => normalizeBranchName(x.branch) === scopeBranch).forEach(x => existingSet.add(String(x.id)));
+            saveNotifiedSet(scopeKey, existingSet);
+          }
+        }
         render();
       };
 
@@ -1903,6 +2594,8 @@
         document.getElementById('complaintForm').reset();
         document.getElementById('editId').value = '';
         document.getElementById('editTime').value = '';
+        document.getElementById('fOrderDate').value = selectedDate || todayStr();
+        document.getElementById('fOrderTime').value = '';
         updateCategoryOptions();
         document.getElementById('complaintModal').classList.remove('hidden');
       };
@@ -1922,6 +2615,8 @@
           phone: document.getElementById('fPhone').value.trim() || 'غير محدد',
           category: document.getElementById('fCategory').value,
           status: document.getElementById('fStatus').value,
+          orderDate: document.getElementById('fOrderDate').value,
+          orderTime: document.getElementById('fOrderTime').value,
           action: document.getElementById('fAction').value.trim(),
           notes: document.getElementById('fNotes').value.trim() || 'بدون تفاصيل'
         };
@@ -1932,9 +2627,11 @@
         e.preventDefault();
         const editId = Number(document.getElementById('editId').value || 0);
         const existingTime = document.getElementById('editTime').value;
+        const existingItem = editId ? state.find(x => x.id === editId) : null;
         const payload = {
+          ...(existingItem || {}),
           id: editId || Date.now(),
-          date: selectedDate || todayStr(),
+          date: existingItem?.date || selectedDate || todayStr(),
           time: editId ? (existingTime || nowTimeStr()) : nowTimeStr(),
           branch: document.getElementById('fBranch').value,
           orderType: document.getElementById('fOrderType').value,
@@ -1942,6 +2639,8 @@
           phone: document.getElementById('fPhone').value.trim(),
           category: document.getElementById('fCategory').value,
           status: document.getElementById('fStatus').value,
+          orderDate: document.getElementById('fOrderDate').value || '',
+          orderTime: document.getElementById('fOrderTime').value || '',
           action: document.getElementById('fAction').value.trim(),
           notes: document.getElementById('fNotes').value.trim()
         };
@@ -1949,8 +2648,15 @@
           state = state.map(x => x.id === editId ? payload : x);
         } else {
           state.unshift(payload);
+          if (currentUser && currentUser.branchScope !== 'all' && normalizeBranchName(currentUser.branchScope) === normalizeBranchName(payload.branch)) {
+            const scopeKey = `${currentUser.id}_${normalizeBranchName(currentUser.branchScope)}`;
+            const s = getNotifiedSet(scopeKey);
+            s.add(String(payload.id));
+            saveNotifiedSet(scopeKey, s);
+          }
         }
         saveAll();
+        if (!editId) broadcastSync('new_complaint');
         document.getElementById('complaintModal').classList.add('hidden');
         render();
       });
@@ -2058,6 +2764,186 @@
         a.download = 'arabiata-complaints.csv';
         a.click();
       });
+
+      function renderUsersTable() {
+        const tbl = document.getElementById('usersListTable');
+        if (!tbl) return;
+        const head = `<thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>النطاق</th><th>إجراء</th></tr></thead>`;
+        const rows = users.map(u => `
+          <tr>
+            <td><strong>${escapeHtml(u.name)}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
+            <td>${u.branchScope === 'all' ? 'جميع الفروع' : escapeHtml(u.branchScope)}</td>
+            <td style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn secondary" style="padding:3px 8px;font-size:.75rem;" onclick="openEditUserModal(${u.id})">تعديل الصلاحيات</button>
+              ${u.id !== currentUser?.id && u.role !== 'admin'
+                ? `<button type="button" class="btn danger" style="padding:3px 8px;font-size:.75rem;" onclick="deleteUserAccount(${u.id})">حذف</button>`
+                : ''}
+            </td>
+          </tr>`).join('');
+        tbl.innerHTML = head + `<tbody>${rows}</tbody>`;
+      }
+
+      window.deleteUserAccount = (id) => {
+        if (!confirm('متأكد من حذف هذا المستخدم؟')) return;
+        users = users.filter(u => u.id !== id);
+        saveUsers();
+        renderUsersTable();
+      };
+
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        const scopeSel = document.getElementById('nuBranchScope');
+        if (scopeSel) {
+          scopeSel.innerHTML = `<option value="all">جميع الفروع</option>` + BRANCHES.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        }
+        if (currentUser) {
+          document.getElementById('curUserEmail').value = currentUser.email;
+          document.getElementById('curUserNewPass').value = '';
+        }
+        renderUsersTable();
+      });
+
+      document.getElementById('updateMyAccountBtn').addEventListener('click', () => {
+        if (!currentUser) return;
+        const newEmail = normalizeUsername(document.getElementById('curUserEmail').value);
+        const newPass = document.getElementById('curUserNewPass').value.trim();
+        if (!newEmail) return alert('اكتب اسم المستخدم الجديد');
+        if (users.some(u => u.id !== currentUser.id && normalizeUsername(u.email) === newEmail)) {
+          return alert('اسم المستخدم هذا مستخدم بالفعل');
+        }
+        currentUser.email = newEmail;
+        if (newPass) currentUser.pass = newPass;
+        users = users.map(u => u.id === currentUser.id ? currentUser : u);
+        saveUsers();
+        renderUsersTable();
+        alert('تم تحديث بيانات دخولك بنجاح!');
+      });
+
+      document.getElementById('addUserBtn').addEventListener('click', () => {
+        const name = document.getElementById('nuName').value.trim();
+        const email = normalizeUsername(document.getElementById('nuEmail').value);
+        const pass = document.getElementById('nuPass').value.trim();
+        const branchScope = document.getElementById('nuBranchScope').value;
+        const views = Array.from(document.querySelectorAll('.nu-view:checked')).map(el => el.value);
+
+        if (!name || !email || !pass) return alert('أكمل الاسم واسم المستخدم وكلمة المرور');
+        if (!views.length) return alert('اختار صفحة واحدة على الأقل');
+        if (users.some(u => normalizeUsername(u.email) === email)) return alert('اسم المستخدم مسجل من قبل');
+
+        users.push({
+          id: Date.now(),
+          name,
+          email,
+          pass,
+          branchScope,
+          role: 'branch',
+          views,
+          perms: {
+            create: document.getElementById('nuCanCreate').checked,
+            edit: document.getElementById('nuCanEdit').checked,
+            delete: document.getElementById('nuCanDelete').checked,
+            export: document.getElementById('nuCanExport').checked,
+            settings: document.getElementById('nuCanSettings').checked,
+            receive: document.getElementById('nuCanReceive').checked
+          }
+        });
+        saveUsers();
+        renderUsersTable();
+        document.getElementById('nuName').value = '';
+        document.getElementById('nuEmail').value = '';
+        document.getElementById('nuPass').value = '';
+        alert('تم إنشاء المستخدم بنجاح!');
+      });
+
+      window.openEditUserModal = (id) => {
+        const u = users.find(x => x.id === id);
+        if (!u) return;
+        document.getElementById('euId').value = u.id;
+        document.getElementById('euName').value = u.name || '';
+        document.getElementById('euEmail').value = u.email || '';
+        document.getElementById('euPass').value = '';
+        const scopeSel = document.getElementById('euBranchScope');
+        scopeSel.innerHTML = `<option value="all">جميع الفروع</option>` + BRANCHES.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+        scopeSel.value = u.branchScope || 'all';
+
+        const views = Array.isArray(u.views) ? u.views : [];
+        document.querySelectorAll('.eu-view').forEach(cb => { cb.checked = views.includes(cb.value); });
+        const perms = u.perms || {};
+        document.getElementById('euCanCreate').checked = !!perms.create;
+        document.getElementById('euCanEdit').checked = !!perms.edit;
+        document.getElementById('euCanDelete').checked = !!perms.delete;
+        document.getElementById('euCanExport').checked = !!perms.export;
+        document.getElementById('euCanSettings').checked = !!perms.settings;
+        document.getElementById('euCanReceive').checked = perms.receive !== false;
+        document.getElementById('editUserModal').classList.remove('hidden');
+      };
+
+      ['closeEditUserModalBtn', 'cancelEditUserModalBtn'].forEach(id => {
+        document.getElementById(id).addEventListener('click', () => document.getElementById('editUserModal').classList.add('hidden'));
+      });
+
+      document.getElementById('editUserForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = Number(document.getElementById('euId').value || 0);
+        const u = users.find(x => x.id === id);
+        if (!u) return;
+        const name = document.getElementById('euName').value.trim();
+        const email = normalizeUsername(document.getElementById('euEmail').value);
+        const newPass = document.getElementById('euPass').value.trim();
+        const branchScope = document.getElementById('euBranchScope').value;
+        const views = Array.from(document.querySelectorAll('.eu-view:checked')).map(el => el.value);
+        if (!name || !email) return alert('أكمل الاسم واسم المستخدم');
+        if (!views.length) return alert('اختار صفحة واحدة على الأقل');
+        if (users.some(x => x.id !== id && normalizeUsername(x.email) === email)) {
+          return alert('اسم المستخدم هذا مستخدم بالفعل');
+        }
+
+        const updated = {
+          ...u,
+          name,
+          email,
+          pass: newPass ? newPass : u.pass,
+          branchScope,
+          views,
+          perms: {
+            create: document.getElementById('euCanCreate').checked,
+            edit: document.getElementById('euCanEdit').checked,
+            delete: document.getElementById('euCanDelete').checked,
+            export: document.getElementById('euCanExport').checked,
+            settings: u.role === 'admin' ? true : document.getElementById('euCanSettings').checked,
+            receive: document.getElementById('euCanReceive').checked
+          }
+        };
+        users = users.map(x => x.id === id ? updated : x);
+        saveUsers();
+        renderUsersTable();
+        if (currentUser && currentUser.id === id) {
+          applyUserPermissions(updated);
+          render();
+        }
+        document.getElementById('editUserModal').classList.add('hidden');
+        alert('تم حفظ تعديلات المستخدم والصلاحيات!');
+      });
+
+      document.getElementById('toggleLiveClearBtn')?.addEventListener('click', () => {
+        const eff = getEffectiveLiveCutoff();
+        if (eff && eff.ts) {
+          clearLiveCutoffNow();
+        } else {
+          setLiveCutoffToNow();
+        }
+      });
+
+      let lastCutoffTickLabel = '';
+      setInterval(() => {
+        if (!currentUser) return;
+        const eff = getEffectiveLiveCutoff();
+        const label = eff?.label || '';
+        if (label && label !== lastCutoffTickLabel) {
+          lastCutoffTickLabel = label;
+          render();
+        }
+      }, 30000);
 
       mountLogos();
       applyFontStyle(settings.fontStyle);
